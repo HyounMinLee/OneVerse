@@ -1,1 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1a27" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="새가족">
+<title>새가족 돌봄 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3fb,#1d1a27);--card:light-dark(#ffffff,#282436);--ink:light-dark(#3a3450,#ece8f7);--sub:light-dark(#7d7698,#b3acc9);
+--line:light-dark(#e8e2f3,#3a3550);--lav:light-dark(#b9a7ea,#9d8bd6);--lav-soft:light-dark(#ece6fb,#342e4a);
+--peach:light-dark(#ffd6c7,#5a3d3a);--peach-ink:light-dark(#b0583c,#ffc9b5);--mint:light-dark(#cdeee0,#2f4a40);--mint-ink:light-dark(#2f8463,#b5ebd3);
+--sky:light-dark(#d4e7fa,#2d3f55);--sky-ink:light-dark(#3a6fa3,#bcdcf5);--rose:light-dark(#d9534f,#ff9a95);--shadow:0 6px 24px light-dark(rgba(120,100,170,.12),rgba(0,0,0,.35))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Gowun Dodum","Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 18px;background:var(--lav-soft);font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+button.pri{background:var(--lav);color:#fff}button.ghost{background:transparent;border:1px solid var(--line)}button.danger{background:transparent;color:var(--rose);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
 
+<style>
+.top{background:linear-gradient(135deg,light-dark(#efe8fd,#2a2440),light-dark(#fde9e1,#3a2b35) 70%,light-dark(#e3f4ec,#24372f));padding:28px max(5vw,16px) 24px}
+.top-in{max-width:1180px;margin:auto;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{flex:1 1 260px;display:flex;align-items:center;gap:14px}
+.brand svg{flex:none;width:64px;height:64px}
+.brand h1{font-size:clamp(26px,4vw,36px)}
+.brand p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.top-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 12px;border-radius:99px;background:var(--card);color:var(--sub)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--mint-ink)}
+.pill.off i{background:var(--rose)}.pill.busy i{background:var(--peach-ink);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+</style>
+<header class="top">
+ <div class="top-in">
+  <div class="brand">
+   <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fff" opacity=".7"/><path d="M20 52V26a12 12 0 0 1 24 0v26z" fill="#c9b8f2"/><path d="M24 52V27a8 8 0 0 1 16 0v25z" fill="#ffe3a8"/><path d="M32 10v10M27 14h10" stroke="#9d8bd6" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="53" rx="18" ry="3" fill="#bfe8d6"/></svg>
+   <div><h1>새가족 돌봄 노트</h1><p>방문부터 성경공부, 교인 등록까지 한 곳에서</p></div>
+  </div>
+  <div class="top-act">
+   <span class="pill off" id="conn"><i></i><span>연결 안 됨</span></span>
+   <button class="ghost" id="btnSettings">연결 설정</button>
+   <button class="ghost hide" id="btnLock">잠그기</button>
+   <button class="pri hide" id="btnAdd">+ 새가족 추가</button>
+  </div>
+ </div>
+</header>
+
+<style>
+.wrap{max-width:1180px;margin:auto;padding:24px max(5vw,16px) 64px}
+.panel{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:clamp(20px,3vw,32px)}
+.gate{max-width:520px;margin:8px auto}
+.gate h2{font-size:26px;margin-bottom:6px}
+.gate .lead{color:var(--sub);margin:0 0 20px;font-size:15px;word-break:keep-all}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.f{margin-bottom:14px}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--sub);margin:6px 0 16px}
+.chk input{width:20px;min-height:20px;height:20px;accent-color:var(--lav)}
+.err{min-height:0;background:light-dark(#fdeceb,#4a2b2e);color:var(--rose);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px;word-break:keep-all}
+.err:empty{display:none}
+.ok-note{background:var(--mint);color:var(--mint-ink);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px;word-break:keep-all}
+.ok-note.warn{background:light-dark(#fdeceb,#4a2b2e);color:var(--rose)}
+details.help{margin-top:18px;font-size:14px;color:var(--sub);border-top:1px dashed var(--line);padding-top:14px}
+details.help summary{cursor:pointer;color:var(--ink);font-weight:500;min-height:32px}
+details.help ol{padding-left:20px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.loading{text-align:center;color:var(--sub);padding:56px 20px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap">
+ <section id="pLoading" class="gate panel loading">저장소에서 불러오는 중…</section>
+
+ <section id="pConnect" class="gate panel hide">
+  <h2>GitHub 연결</h2>
+  <p class="lead">관리자의 GitHub 접근 키 하나로 연결합니다. github.io 주소에서 열면 저장소는 자동으로 채워지고, 같은 주소의 다른 앱에 저장된 키가 있으면 그대로 씁니다.</p>
+  <div class="err" id="cErr"></div>
+  <form id="cForm" autocomplete="off" novalidate>
+   <div class="f"><label for="cToken">개인 액세스 토큰</label><input id="cToken" type="password" placeholder="github_pat_..." spellcheck="false"></div>
+   <details id="cRepoBox" class="help" style="margin:0 0 16px;border:0;padding:0">
+    <summary id="cRepoSum">저장소 정보</summary>
+    <div class="grid2" style="margin-top:12px">
+     <div class="f"><label for="cOwner">소유자 (owner)</label><input id="cOwner" autocapitalize="off" spellcheck="false"></div>
+     <div class="f"><label for="cRepo">저장소 (repo)</label><input id="cRepo" autocapitalize="off" spellcheck="false"></div>
+     <div class="f"><label for="cBranch">브랜치</label><input id="cBranch" placeholder="main" autocapitalize="off" spellcheck="false"></div>
+     <div class="f"><label for="cPath">데이터 폴더</label><input id="cPath" placeholder="newfamily/data" autocapitalize="off" spellcheck="false"></div>
+    </div>
+   </details>
+   <button class="pri" type="submit" id="cBtn" style="width:100%">연결</button>
+  </form>
+  <details class="help">
+   <summary>접근 키 만드는 방법</summary>
+   <ol>
+    <li>GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token</li>
+    <li>Repository access: <b>Only select repositories</b>에서 이 앱이 올라간 저장소 선택</li>
+    <li>Permissions → Repository permissions → <b>Contents: Read and write</b></li>
+    <li>생성된 키를 위 칸에 붙여 넣습니다. 키는 이 기기 브라우저에만 저장돼요.</li>
+   </ol>
+  </details>
+ </section>
+
+ <section id="pSetup" class="gate panel hide">
+  <h2>데이터 암호 만들기</h2>
+  <p class="lead">저장소에 아직 새가족 데이터가 없어요. 모든 정보는 이 암호로 암호화(AES-256-GCM)되어 저장되며, 암호 없이는 GitHub에서도 내용을 볼 수 없어요.</p>
+  <div class="err" id="sErr"></div>
+  <form id="sForm" autocomplete="off" novalidate>
+   <div class="f"><label for="sPw1">새 암호 (8자 이상)</label><input id="sPw1" type="password" autocomplete="new-password" spellcheck="false"></div>
+   <div class="f"><label for="sPw2">새 암호 확인</label><input id="sPw2" type="password" autocomplete="new-password" spellcheck="false"></div>
+   <label class="chk"><input type="checkbox" id="sRemember"> 이 기기에서 기억하기</label>
+   <p class="lead" style="font-size:13px;margin:-6px 0 16px">암호는 어디에도 저장되지 않아요. 잊어버리면 누구도 복구할 수 없으니 관리자끼리 안전하게 보관하세요.</p>
+   <button class="pri" type="submit" id="sBtn" style="width:100%">암호 만들고 시작</button>
+  </form>
+ </section>
+
+ <section id="pUnlock" class="gate panel hide">
+  <h2>잠긴 새가족 노트</h2>
+  <p class="lead">데이터가 암호화되어 있어요. 암호를 입력하면 이 기기에서만 풀려요.</p>
+  <form id="uForm" autocomplete="off" novalidate>
+   <div class="f"><input id="uPw" type="password" placeholder="데이터 암호" autocomplete="current-password" spellcheck="false" aria-label="데이터 암호"></div>
+   <div class="err" id="uErr" role="alert"></div>
+   <label class="chk"><input type="checkbox" id="uRemember"> 이 기기에서 기억하기</label>
+   <button class="pri" type="submit" id="uBtn" style="width:100%">열기</button>
+  </form>
+ </section>
+
+<style>
+#app .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat{border-radius:20px;padding:18px 20px;background:var(--card);box-shadow:var(--shadow)}
+.stat b{display:block;font-family:"Gowun Dodum",sans-serif;font-size:clamp(30px,4vw,40px);font-weight:400;line-height:1.1}
+.stat span{font-size:14px;color:var(--sub)}
+.stat.s1{background:var(--lav-soft)}.stat.s2{background:var(--peach)}.stat.s3{background:var(--sky)}.stat.s4{background:var(--mint)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.tools input{flex:1 1 220px;width:auto}
+.tools select{width:auto;flex:0 0 auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:40px;border-radius:99px;padding:0 14px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.chip[aria-pressed=true]{background:var(--lav);color:#fff;border-color:var(--lav)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.pc{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:18px 20px;text-align:left;display:block;width:100%;min-height:0;font-weight:400;border:1px solid transparent;transition:transform .15s,border-color .15s}
+.pc:hover{transform:translateY(-2px);border-color:var(--lav)}
+.pc-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pc h3{font-size:22px}
+.pc .meta{font-size:14px;color:var(--sub);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.pc .meta span{white-space:nowrap}
+.badge{flex:none;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;white-space:nowrap}
+.b-visit{background:var(--peach);color:var(--peach-ink)}.b-study{background:var(--sky);color:var(--sky-ink)}.b-reg{background:var(--mint);color:var(--mint-ink)}
+.prog{display:flex;gap:6px;margin-top:14px}
+.prog i{flex:1;height:8px;border-radius:99px;background:var(--line)}
+.prog i.on{background:var(--lav)}
+.prog-l{font-size:12px;color:var(--sub);margin-top:6px}
+.empty{text-align:center;padding:56px 20px;color:var(--sub)}
+.empty h3{color:var(--ink);font-size:24px;margin-bottom:8px}
+@media(max-width:760px){#app .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+ <section id="app" class="hide">
+  <div class="stats" id="stats"></div>
+  <div class="tools">
+   <input id="q" type="search" placeholder="이름, 연락처, 인도자, 공동체로 검색" aria-label="검색">
+   <div class="chips" id="chips"></div>
+   <select id="sort" aria-label="정렬">
+    <option value="visit-desc">최근 방문순</option>
+    <option value="visit-asc">오래된 방문순</option>
+    <option value="name">이름순</option>
+   </select>
+  </div>
+  <div class="cards" id="cards"></div>
+ </section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(40,30,70,.35);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow-y:auto}
+.modal{background:var(--card);border-radius:24px;box-shadow:0 20px 60px rgba(40,30,70,.3);width:min(720px,100%);padding:clamp(18px,3vw,28px);animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+.m-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.m-h h2{font-size:26px}
+.modal h3{font-size:18px;margin:22px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+.x{min-height:44px;width:44px;padding:0;background:transparent;font-size:22px;color:var(--sub)}
+.tabs{display:flex;gap:4px;background:var(--lav-soft);border-radius:14px;padding:4px;margin-bottom:18px}
+.tab{flex:1;min-height:40px;background:transparent;border-radius:10px;padding:0 8px;font-size:15px}
+.tab[aria-selected=true]{background:var(--card);box-shadow:0 2px 8px rgba(120,100,170,.15)}
+.sr{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:light-dark(#fcfbff,#2d2940)}
+.sr-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;color:var(--sub)}
+.sr-h button{min-height:36px;padding:0 12px;font-size:13px}
+.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.note{font-size:14px;color:var(--sub);background:var(--lav-soft);border-radius:12px;padding:10px 14px;margin-bottom:14px;word-break:keep-all}
+.m-f{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.m-f div{display:flex;gap:8px;margin-left:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:15px;z-index:40;box-shadow:var(--shadow);max-width:calc(100% - 32px);word-break:keep-all;text-align:center}
+@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr)}.m-f{flex-direction:column-reverse}.m-f div{margin:0}.m-f button,.m-f div{width:100%}.m-f div button{flex:1}}
+</style>
+<div class="ov hide" id="ov" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+ <form class="modal" id="mForm" autocomplete="off" novalidate>
+  <div class="m-h"><h2 id="mTitle">새가족 정보</h2><button type="button" class="x" data-close aria-label="닫기">×</button></div>
+  <div class="tabs" role="tablist">
+   <button type="button" class="tab" role="tab" data-t="t1" aria-selected="true">기본사항</button>
+   <button type="button" class="tab" role="tab" data-t="t2" aria-selected="false">성경공부</button>
+   <button type="button" class="tab" role="tab" data-t="t3" aria-selected="false">교인 등록</button>
+  </div>
+  <div id="t1">
+   <div class="grid2">
+    <div class="f"><label for="fName">이름 *</label><input id="fName" maxlength="30"></div>
+    <div class="f"><label for="fVisit">방문일 *</label><input id="fVisit" type="date"></div>
+    <div class="f"><label for="fMotive">방문 동기</label><input id="fMotive" list="dlMotive" maxlength="60" placeholder="예: 지인 소개"></div>
+    <div class="f"><label for="fPurpose">방문 목적</label><input id="fPurpose" list="dlPurpose" maxlength="60" placeholder="예: 정착 희망"></div>
+    <div class="f"><label for="fFaith">신앙 유무</label>
+     <select id="fFaith"><option value="">선택</option><option>있음</option><option>없음</option><option>과거에 있었음</option></select></div>
+    <div class="f"><label for="fPhone">연락처</label><input id="fPhone" type="tel" inputmode="tel" maxlength="30" placeholder="010-0000-0000"></div>
+   </div>
+   <div class="f"><label for="fMemo">메모</label><textarea id="fMemo" maxlength="2000"></textarea></div>
+  </div>
+  <div id="t2" class="hide">
+   <div class="note">진행한 성경공부를 날짜별로 기록합니다. 과정은 세 가지 중에서 선택하세요.</div>
+   <div id="studies"></div>
+   <button type="button" id="addStudy" style="width:100%">+ 성경공부 기록 추가</button>
+  </div>
+  <div id="t3" class="hide">
+   <div class="note">등록 날짜를 입력하면 ‘등록 완료’ 상태로 표시됩니다.</div>
+   <div class="grid2">
+    <div class="f"><label for="fRegDate">등록 날짜</label><input id="fRegDate" type="date"></div>
+    <div class="f"><label for="fComm">소속 공동체</label><input id="fComm" list="dlComm" maxlength="40" placeholder="예: 청년부, 3구역"></div>
+   </div>
+  </div>
+  <div class="m-f">
+   <button type="button" class="danger" id="mDel">삭제</button>
+   <div><button type="button" class="ghost" data-close>취소</button><button type="submit" class="pri" id="mSave">저장</button></div>
+  </div>
+ </form>
+</div>
+
+<!-- 연결 설정 -->
+<div class="ov hide" id="setOv" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+ <div class="modal" style="width:min(560px,100%)">
+  <div class="m-h"><h2 id="setTitle">연결 설정</h2><button type="button" class="x" data-close aria-label="닫기">×</button></div>
+  <p class="ok-note" id="ghStatus"></p>
+  <div class="grid2">
+   <div class="f"><label for="ghOwner">소유자 (owner)</label><input id="ghOwner" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+   <div class="f"><label for="ghRepo">저장소 (repo)</label><input id="ghRepo" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+   <div class="f"><label for="ghBranch">브랜치</label><input id="ghBranch" placeholder="main" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+   <div class="f"><label for="ghPath">데이터 폴더</label><input id="ghPath" placeholder="newfamily/data" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+  </div>
+  <div class="f"><label for="ghToken">개인 액세스 토큰</label><input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false"></div>
+  <p class="note" id="ghHelp"></p>
+  <div class="m-f" style="margin-top:4px;border:0;padding-top:0">
+   <button type="button" class="danger" id="ghClear">토큰 지우기</button>
+   <div><button type="button" class="pri" id="ghSave">저장 및 확인</button></div>
+  </div>
+
+  <div id="pwBox">
+   <h3>데이터 암호 변경</h3>
+   <div class="err" id="pwErr"></div>
+   <div class="grid2">
+    <div class="f"><label for="pwNew1">새 암호 (8자 이상)</label><input id="pwNew1" type="password" autocomplete="new-password" spellcheck="false"></div>
+    <div class="f"><label for="pwNew2">새 암호 확인</label><input id="pwNew2" type="password" autocomplete="new-password" spellcheck="false"></div>
+   </div>
+   <button type="button" id="pwApply" style="width:100%">암호 변경</button>
+  </div>
+ </div>
+</div>
+
+<div class="ov hide" id="cf" role="alertdialog" aria-modal="true" aria-labelledby="cfMsg">
+ <div class="modal" style="width:min(420px,100%)">
+  <p id="cfMsg" style="margin:0 0 18px;font-size:17px;word-break:keep-all;white-space:pre-line"></p>
+  <div class="m-f" style="margin:0;border:0;padding:0"><div><button type="button" class="ghost" id="cfNo">취소</button><button type="button" class="pri" id="cfYes">확인</button></div></div>
+ </div>
+</div>
+
+<datalist id="dlMotive"><option>지인 소개</option><option>가족 권유</option><option>전도</option><option>이사</option><option>인터넷 검색</option><option>지나가다 방문</option></datalist>
+<datalist id="dlPurpose"><option>정착 희망</option><option>신앙 회복</option><option>예배 참석</option><option>교회 탐색</option><option>행사 참석</option></datalist>
+<datalist id="dlLeader"></datalist>
+<datalist id="dlComm"></datalist>
+<div class="toast hide" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================= 상수 ================= */
+  const g_arrCourses = ['회개하고 복음을 믿으라', '우리는 무엇을 믿는가', '하나님이 기뻐하시는 교회 생활'];
+  // 같은 주소(github.io)의 다른 앱에 저장된 연결 정보를 함께 사용
+  const g_objKeys = { strConfig: 'newfamily.github', arrShared: [['dailyVerse.github', '성경 구절 앱'], ['ledger.github', '가계부 앱']] };
+  const g_strApi = 'https://api.github.com';
+  const g_strDefaultPath = 'newfamily/data';
+  const g_strDataFile = 'members.enc.json';
+  const g_nKdfIterations = 600000;      // PBKDF2-SHA256 반복 횟수
+  const g_nMinPassword = 8;
+  const g_nAutoLockMs = 20 * 60 * 1000; // '기억하기'를 쓰지 않을 때 자동 잠금
+  const g_objStatus = { visit: ['방문', 'b-visit'], study: ['성경공부 중', 'b-study'], reg: ['등록 완료', 'b-reg'] };
+  const g_arrFilters = [['all', '전체'], ['visit', '방문'], ['study', '성경공부 중'], ['reg', '등록 완료']];
+
+  /* ================= 유틸 ================= */
+  const Q = (strSel) => document.querySelector(strSel);
+  const Pad = (n) => String(n).padStart(2, '0');
+  const Today = () => { const dt = new Date(); return `${dt.getFullYear()}-${Pad(dt.getMonth() + 1)}-${Pad(dt.getDate())}`; };
+  const FmtDate = (str) => (str ? str.replace(/-/g, '.') : '');
+  const IsDate = (str) => typeof str === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(str);
+  const Esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const NewId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const Clone = (obj) => JSON.parse(JSON.stringify(obj));
+  const Str = (v, nMax) => (typeof v === 'string' ? v.trim().slice(0, nMax) : '');
+
+  function BytesToB64(arrBytes) {
+    let strBin = '';
+    for (let i = 0; i < arrBytes.length; i += 0x8000) strBin += String.fromCharCode.apply(null, arrBytes.subarray(i, i + 0x8000));
+    return btoa(strBin);
+  }
+  function B64ToBytes(strB64) {
+    const strBin = atob(String(strB64).replace(/\s/g, ''));
+    const arrBytes = new Uint8Array(strBin.length);
+    for (let i = 0; i < strBin.length; i++) arrBytes[i] = strBin.charCodeAt(i);
+    return arrBytes;
+  }
+  const B64Encode = (strText) => BytesToB64(new TextEncoder().encode(strText));
+  const B64Decode = (strB64) => new TextDecoder().decode(B64ToBytes(strB64));
+
+  /* ================= 브라우저 저장소 ================= */
+  const g_objLs = (() => { try { const s = window.localStorage; s.getItem('_'); return s; } catch { return null; } })();
+  const g_objPref = {
+    Get(strKey) { try { return g_objLs ? g_objLs.getItem(strKey) : null; } catch { return null; } },
+    Set(strKey, strVal) { try { if (g_objLs) g_objLs.setItem(strKey, strVal); } catch { /* 저장 실패는 무시 */ } },
+  };
+  function ReadJson(strKey) { try { return JSON.parse(g_objPref.Get(strKey) || 'null'); } catch { return null; } }
+
+  /* ================= GitHub 연결 정보 ================= */
+  function DetectRepo() {
+    const strHost = location.hostname;
+    if (!/\.github\.io$/i.test(strHost)) return { owner: '', repo: '' };
+    const strOwner = strHost.split('.')[0];
+    const strSeg = location.pathname.split('/').filter(Boolean)[0];
+    return { owner: strOwner, repo: strSeg && !strSeg.includes('.') ? strSeg : strHost };
+  }
+
+  const g_objConfig = { owner: '', repo: '', branch: 'main', path: g_strDefaultPath, token: '', bSharedToken: false, strSharedFrom: '' };
+
+  /** 새가족 앱 전용 설정이 없으면 같은 주소의 다른 앱 연결 정보를 그대로 사용 */
+  function LoadConfig() {
+    const objDetected = DetectRepo();
+    const arrShared = g_objKeys.arrShared.map(([strKey, strName]) => ({ obj: ReadJson(strKey) || {}, strName }));
+    const objSharedEntry = arrShared.find((x) => x.obj.token) || arrShared.find((x) => x.obj.owner) || { obj: {}, strName: '' };
+    const objShared = objSharedEntry.obj;
+    const objOwn = ReadJson(g_objKeys.strConfig) || {};
+    g_objConfig.owner = objOwn.owner || objShared.owner || objDetected.owner;
+    g_objConfig.repo = objOwn.repo || objShared.repo || objDetected.repo;
+    g_objConfig.branch = objOwn.branch || objShared.branch || 'main';
+    g_objConfig.path = objOwn.path || g_strDefaultPath;
+    g_objConfig.bSharedToken = !objOwn.token && !!objShared.token;
+    g_objConfig.strSharedFrom = g_objConfig.bSharedToken ? objSharedEntry.strName : '';
+    g_objConfig.token = objOwn.token || objShared.token || '';
+  }
+
+  function SaveConfig(bWithToken) {
+    const objOwn = { owner: g_objConfig.owner, repo: g_objConfig.repo, branch: g_objConfig.branch, path: g_objConfig.path };
+    if (bWithToken && g_objConfig.token && !g_objConfig.bSharedToken) objOwn.token = g_objConfig.token;
+    g_objPref.Set(g_objKeys.strConfig, JSON.stringify(objOwn));
+  }
+
+  const CleanPath = (str) => String(str || g_strDefaultPath).trim().replace(/^\/+|\/+$/g, '') || g_strDefaultPath;
+  const HasRepo = () => !!(g_objConfig.owner && g_objConfig.repo);
+  const CanWrite = () => HasRepo() && !!g_objConfig.token;
+  const DataPath = () => `${CleanPath(g_objConfig.path)}/${g_strDataFile}`;
+  const RepoApi = () => `${g_strApi}/repos/${encodeURIComponent(g_objConfig.owner)}/${encodeURIComponent(g_objConfig.repo)}`;
+  const ContentsUrl = (strPath) => `${RepoApi()}/contents/${strPath.split('/').map(encodeURIComponent).join('/')}`;
+  const RepoKey = () => `${g_objConfig.owner}/${g_objConfig.repo}@${g_objConfig.branch}:${CleanPath(g_objConfig.path)}`;
+
+  async function Gh(strMethod, strUrl, objBody) {
+    try {
+      return await fetch(strUrl, { method: strMethod, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', Authorization: `Bearer ${g_objConfig.token}`, ...(objBody ? { 'Content-Type': 'application/json' } : {}) }, body: objBody ? JSON.stringify(objBody) : undefined });
+    } catch (e) {
+      throw new Error('네트워크에 연결할 수 없어요');
+    }
+  }
+
+  async function ApiError(objRes) {
+    let strMsg = '';
+    try { strMsg = (await objRes.json()).message || ''; } catch { /* 본문 없음 */ }
+    console.error(`GitHub API 오류 ${objRes.status}: ${strMsg}`);
+    if (objRes.status === 401) return new Error('토큰이 올바르지 않거나 만료됐어요');
+    if (objRes.status === 403 && objRes.headers.get('x-ratelimit-remaining') === '0') return new Error('GitHub 요청 한도를 초과했어요. 잠시 후 다시 시도하세요');
+    if (objRes.status === 403) return new Error('토큰에 이 저장소의 쓰기 권한이 없어요');
+    if (objRes.status === 404) return new Error('저장소나 브랜치를 찾을 수 없어요');
+    if (objRes.status === 409) return new Error('다른 곳에서 동시에 수정됐어요. 다시 시도해 주세요');
+    if (objRes.status === 422) return new Error('저장 요청이 거부됐어요. 잠시 후 다시 시도하세요');
+    return new Error(`GitHub 오류 (${objRes.status})`);
+  }
+
+  /** 저장소·브랜치·쓰기 권한 확인. 공개 저장소 여부를 돌려줌 */
+  async function VerifyRepo() {
+    const objRepoRes = await Gh('GET', RepoApi());
+    if (!objRepoRes.ok) throw await ApiError(objRepoRes);
+    const objRepo = await objRepoRes.json();
+    if (objRepo.permissions && objRepo.permissions.push === false) throw new Error('토큰에 이 저장소의 쓰기 권한이 없어요');
+    const objBrRes = await Gh('GET', `${RepoApi()}/branches/${encodeURIComponent(g_objConfig.branch)}`);
+    if (!objBrRes.ok) throw await ApiError(objBrRes);
+    return { bPrivate: !!objRepo.private };
+  }
+
+  /* ================= 암호화 (Web Crypto: PBKDF2-SHA256 → AES-256-GCM) ================= */
+  const g_objVault = { objMeta: null, objKey: null, bRemembered: false };
+
+  function IsEncFile(objF) {
+    return !!objF && objF.app === 'newfamily-enc' && objF.v === 1 && typeof objF.id === 'string' && !!objF.kdf && typeof objF.kdf.salt === 'string'
+      && Number.isInteger(objF.kdf.iterations) && objF.kdf.iterations >= 100000 && typeof objF.iv === 'string' && typeof objF.ct === 'string';
+  }
+
+  async function DeriveKey(strPassword, objKdf) {
+    const objBase = await crypto.subtle.importKey('raw', new TextEncoder().encode(strPassword), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: B64ToBytes(objKdf.salt), iterations: objKdf.iterations }, objBase, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+
+  function NewMeta() {
+    return { id: NewId(), kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations: g_nKdfIterations, salt: BytesToB64(crypto.getRandomValues(new Uint8Array(16))) } };
+  }
+
+  /** 데이터 → 저장 파일 내용(문자열). 항상 암호화 */
+  async function EncodeFile(objData, objMeta, objKey) {
+    const arrIv = crypto.getRandomValues(new Uint8Array(12));
+    const bufCt = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: arrIv, additionalData: new TextEncoder().encode(`newfamily:${objMeta.id}`) }, objKey, new TextEncoder().encode(JSON.stringify(NormalizeData(objData))));
+    return `${JSON.stringify({ app: 'newfamily-enc', v: 1, id: objMeta.id, alg: 'AES-256-GCM', kdf: objMeta.kdf, iv: BytesToB64(arrIv), ct: BytesToB64(new Uint8Array(bufCt)) }, null, 2)}\n`;
+  }
+
+  /** 저장 파일(JSON 객체) → 데이터. 키가 맞지 않으면 예외 */
+  async function DecodeFile(objFile, objKey) {
+    const bufPt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: B64ToBytes(objFile.iv), additionalData: new TextEncoder().encode(`newfamily:${objFile.id}`) }, objKey, B64ToBytes(objFile.ct));
+    return NormalizeData(JSON.parse(new TextDecoder().decode(bufPt)));
+  }
+
+  /* 이 기기에서 기억하기: 추출 불가능한 CryptoKey를 IndexedDB에 보관 (암호 자체는 저장하지 않음) */
+  function IdbOpen() {
+    return new Promise((fnOk, fnFail) => {
+      if (!window.indexedDB) { fnFail(new Error('IndexedDB 없음')); return; }
+      const objReq = indexedDB.open('newfamily-keys', 1);
+      objReq.onupgradeneeded = () => objReq.result.createObjectStore('keys');
+      objReq.onsuccess = () => fnOk(objReq.result);
+      objReq.onerror = () => fnFail(objReq.error);
+    });
+  }
+  async function IdbDo(strMode, fnWork) {
+    const objDb = await IdbOpen();
+    try {
+      return await new Promise((fnOk, fnFail) => {
+        const objTx = objDb.transaction('keys', strMode);
+        const objReq = fnWork(objTx.objectStore('keys'));
+        objTx.oncomplete = () => fnOk(objReq ? objReq.result : undefined);
+        objTx.onerror = () => fnFail(objTx.error);
+        objTx.onabort = () => fnFail(objTx.error);
+      });
+    } finally { objDb.close(); }
+  }
+  const RememberSlot = () => `${RepoKey()}|${g_objVault.objMeta ? g_objVault.objMeta.id : ''}`;
+  async function RememberKey(objKey) { await IdbDo('readwrite', (s) => s.put(objKey, RememberSlot())); }
+  async function RecallKey() { try { return await IdbDo('readonly', (s) => s.get(RememberSlot())); } catch { return null; } }
+  async function ForgetKeys() { try { await IdbDo('readwrite', (s) => s.clear()); } catch { /* 무시 */ } }
+
+  /* ================= 데이터 정규화 ================= */
+  function NormalizeStudy(objRaw) {
+    if (!objRaw || typeof objRaw !== 'object') return null;
+    return {
+      id: Str(objRaw.id, 40) || NewId(),
+      course: g_arrCourses.includes(objRaw.course) ? objRaw.course : g_arrCourses[0],
+      leader: Str(objRaw.leader, 30),
+      date: IsDate(objRaw.date) ? objRaw.date : '',
+      memo: Str(objRaw.memo, 1000),
+    };
+  }
+
+  function NormalizePerson(objRaw) {
+    if (!objRaw || typeof objRaw !== 'object') return null;
+    const strName = Str(objRaw.name, 30);
+    if (!strName) return null;
+    const objReg = objRaw.reg && typeof objRaw.reg === 'object' ? { date: IsDate(objRaw.reg.date) ? objRaw.reg.date : '', community: Str(objRaw.reg.community, 40) } : null;
+    return {
+      id: Str(objRaw.id, 40) || NewId(),
+      name: strName,
+      visitDate: IsDate(objRaw.visitDate) ? objRaw.visitDate : '',
+      motive: Str(objRaw.motive, 60),
+      purpose: Str(objRaw.purpose, 60),
+      faith: ['있음', '없음', '과거에 있었음'].includes(objRaw.faith) ? objRaw.faith : '',
+      phone: Str(objRaw.phone, 30),
+      memo: Str(objRaw.memo, 2000),
+      studies: (Array.isArray(objRaw.studies) ? objRaw.studies : []).map(NormalizeStudy).filter(Boolean),
+      reg: objReg && (objReg.date || objReg.community) ? objReg : null,
+      createdAt: Str(objRaw.createdAt, 40),
+      updatedAt: Str(objRaw.updatedAt, 40),
+    };
+  }
+
+  function NormalizeData(objRaw) {
+    const objOut = { people: [], updatedAt: '' };
+    if (!objRaw || typeof objRaw !== 'object') return objOut;
+    const setIds = new Set();
+    (Array.isArray(objRaw.people) ? objRaw.people : []).forEach((x) => {
+      const objP = NormalizePerson(x);
+      if (!objP) return;
+      if (setIds.has(objP.id)) objP.id = NewId();
+      setIds.add(objP.id);
+      objOut.people.push(objP);
+    });
+    objOut.updatedAt = Str(objRaw.updatedAt, 40);
+    return objOut;
+  }
+
+  /* ================= 원격 데이터 ================= */
+  /** 원격 데이터 파일 읽기. 없으면 null (브랜치가 없으면 예외) */
+  async function FetchRemote() {
+    const objRes = await Gh('GET', `${ContentsUrl(DataPath())}?ref=${encodeURIComponent(g_objConfig.branch)}`);
+    if (objRes.status === 404) {
+      const objBrRes = await Gh('GET', `${RepoApi()}/branches/${encodeURIComponent(g_objConfig.branch)}`);
+      if (!objBrRes.ok) throw await ApiError(objBrRes);
+      return null;
+    }
+    if (!objRes.ok) throw await ApiError(objRes);
+    const objJson = await objRes.json();
+    let strContent = objJson.content;
+    if (!strContent) {
+      // 1MB 이상 파일은 contents API가 내용을 주지 않으므로 blob으로 읽음
+      const objBlobRes = await Gh('GET', `${RepoApi()}/git/blobs/${objJson.sha}`);
+      if (!objBlobRes.ok) throw await ApiError(objBlobRes);
+      strContent = (await objBlobRes.json()).content;
+    }
+    let objFile;
+    try { objFile = JSON.parse(B64Decode(strContent)); } catch { throw new Error('데이터 파일 형식이 올바르지 않아요'); }
+    if (!IsEncFile(objFile)) throw new Error(`${DataPath()} 파일이 이 앱의 암호화 데이터가 아니에요`);
+    return { objFile, strSha: objJson.sha };
+  }
+
+  async function PutRemote(strFile, strSha) {
+    // 커밋 메시지에는 이름·연락처 등 개인정보를 남기지 않음
+    return Gh('PUT', ContentsUrl(DataPath()), { message: '새가족 데이터 갱신 (암호화)', content: B64Encode(strFile), branch: g_objConfig.branch, ...(strSha ? { sha: strSha } : {}) });
+  }
+
+  /* ================= 상태 ================= */
+  const g_objState = { objData: null, strSha: null, objFile: null, strEditId: null, strFilter: 'all', nPending: 0, strPanel: '' };
+
+  // GitHub는 같은 파일에 동시 커밋하면 충돌하므로 모든 쓰기를 순차 실행
+  let g_objWriteChain = Promise.resolve();
+  function Serialize(fnRun) {
+    g_objState.nPending += 1;
+    RenderConn();
+    const objPromise = g_objWriteChain.then(fnRun, fnRun);
+    g_objWriteChain = objPromise.catch(() => {});
+    return objPromise.finally(() => { g_objState.nPending -= 1; RenderConn(); });
+  }
+
+  /** 다른 기기에서 암호를 바꾼 경우: 이전 키로 덮어쓰지 않도록 잠금 */
+  function OnVaultChanged(objR) {
+    g_objVault.objMeta = { id: objR.objFile.id, kdf: objR.objFile.kdf };
+    g_objVault.objKey = null;
+    g_objState.objData = null;
+    g_objState.objFile = objR.objFile;
+    g_objState.strSha = objR.strSha;
+    CloseAll();
+    ShowPanel('pUnlock');
+  }
+
+  /** 최신 데이터에 fnApply를 적용해 커밋. 충돌(409/422)이면 원격 최신본을 받아 같은 변경을 다시 적용 */
+  function Commit(fnApply, strOkMsg) {
+    return Serialize(async () => {
+      if (!CanWrite()) throw new Error('먼저 GitHub를 연결해 주세요');
+      if (!g_objVault.objKey) throw new Error('잠금을 먼저 풀어 주세요');
+      for (let nTry = 0; nTry < 3; nTry++) {
+        const objNext = Clone(g_objState.objData);
+        fnApply(objNext);
+        objNext.updatedAt = new Date().toISOString();
+        const strFile = await EncodeFile(objNext, g_objVault.objMeta, g_objVault.objKey);
+        const objRes = await PutRemote(strFile, g_objState.strSha);
+        if (objRes.ok) {
+          g_objState.objData = NormalizeData(objNext);
+          g_objState.objFile = JSON.parse(strFile);
+          g_objState.strSha = (await objRes.json()).content.sha;
+          RenderList();
+          Toast(strOkMsg);
+          return true;
+        }
+        if ((objRes.status === 409 || objRes.status === 422) && nTry < 2) {
+          console.warn('커밋 충돌로 최신본을 받아 다시 시도합니다');
+          const objR = await FetchRemote();
+          if (!objR) throw new Error('저장소의 데이터 파일이 사라졌어요. 연결 설정을 확인하세요');
+          if (objR.objFile.id !== g_objVault.objMeta.id) { OnVaultChanged(objR); throw new Error('다른 기기에서 데이터 암호가 바뀌었어요. 새 암호로 열어 주세요'); }
+          g_objState.objData = await DecodeFile(objR.objFile, g_objVault.objKey);
+          g_objState.objFile = objR.objFile;
+          g_objState.strSha = objR.strSha;
+          continue;
+        }
+        throw await ApiError(objRes);
+      }
+      return false;
+    }).catch((e) => {
+      console.error('저장 실패', e);
+      Toast(e.message, true);
+      return false;
+    });
+  }
+
+  /* ================= 화면 전환 ================= */
+  const g_arrPanels = ['pLoading', 'pConnect', 'pSetup', 'pUnlock', 'app'];
+  function ShowPanel(strPanel) {
+    g_objState.strPanel = strPanel;
+    g_arrPanels.forEach((strId) => Q(`#${strId}`).classList.toggle('hide', strId !== strPanel));
+    const bApp = strPanel === 'app';
+    Q('#btnAdd').classList.toggle('hide', !bApp);
+    Q('#btnLock').classList.toggle('hide', !bApp);
+    RenderConn();
+    if (strPanel === 'pUnlock') { Q('#uErr').textContent = ''; Q('#uPw').value = ''; setTimeout(() => Q('#uPw').focus(), 50); }
+    if (strPanel === 'pSetup') { Q('#sErr').textContent = ''; setTimeout(() => Q('#sPw1').focus(), 50); }
+    if (strPanel === 'pConnect') FillConnectForm();
+  }
+
+  function RenderConn() {
+    const elPill = Q('#conn');
+    const bBusy = g_objState.nPending > 0;
+    const bOpen = g_objState.strPanel === 'app';
+    elPill.className = `pill${bBusy ? ' busy' : bOpen ? '' : ' off'}`;
+    let strText = '연결 안 됨';
+    if (bBusy) strText = '저장 중…';
+    else if (bOpen) strText = `${g_objConfig.owner}/${g_objConfig.repo} · 암호화됨`;
+    else if (g_objState.strPanel === 'pUnlock') strText = '잠김';
+    else if (CanWrite()) strText = '연결됨';
+    elPill.lastElementChild.textContent = strText;
+  }
+
+  let g_nToastTimer = 0;
+  function Toast(strMsg, bError) {
+    const elT = Q('#toast');
+    elT.textContent = strMsg;
+    elT.style.background = bError ? 'var(--rose)' : '';
+    elT.style.color = bError ? '#fff' : '';
+    elT.classList.remove('hide');
+    clearTimeout(g_nToastTimer);
+    g_nToastTimer = setTimeout(() => elT.classList.add('hide'), bError ? 5000 : 2600);
+  }
+
+  function Shake(elForm) { elForm.classList.remove('shake'); void elForm.offsetWidth; elForm.classList.add('shake'); }
+
+  /* ================= 시작 · 열기 ================= */
+  /** 원격 파일을 확인해 설정/잠금/본 화면 중 하나로 이동 */
+  async function Open() {
+    if (!CanWrite()) { ShowPanel('pConnect'); return; }
+    ShowPanel('pLoading');
+    try {
+      const objR = await FetchRemote();
+      if (!objR) { g_objVault.objMeta = null; g_objVault.objKey = null; ShowPanel('pSetup'); return; }
+      g_objState.objFile = objR.objFile;
+      g_objState.strSha = objR.strSha;
+      if (!g_objVault.objMeta || g_objVault.objMeta.id !== objR.objFile.id) { g_objVault.objMeta = { id: objR.objFile.id, kdf: objR.objFile.kdf }; g_objVault.objKey = null; }
+      if (!g_objVault.objKey) {
+        const objKey = await RecallKey();
+        if (objKey) {
+          try { g_objState.objData = await DecodeFile(objR.objFile, objKey); g_objVault.objKey = objKey; g_objVault.bRemembered = true; } catch { /* 기억된 키가 맞지 않음 */ }
+        }
+      } else {
+        g_objState.objData = await DecodeFile(objR.objFile, g_objVault.objKey);
+      }
+      if (g_objVault.objKey) EnterApp(); else ShowPanel('pUnlock');
+    } catch (e) {
+      console.error('데이터 불러오기 실패', e);
+      ShowPanel('pConnect');
+      Q('#cErr').textContent = e.message;
+    }
+  }
+
+  function EnterApp() {
+    ShowPanel('app');
+    RenderList();
+    BumpIdle();
+  }
+
+  /** 잠그기: 메모리의 키·데이터와 이 기기에 기억된 키를 모두 지움 */
+  async function Lock(strMsg) {
+    g_objVault.objKey = null;
+    g_objVault.bRemembered = false;
+    g_objState.objData = null;
+    await ForgetKeys();
+    CloseAll();
+    Q('#cards').innerHTML = '';
+    Q('#stats').innerHTML = '';
+    ShowPanel('pUnlock');
+    if (strMsg) Toast(strMsg);
+  }
+
+  let g_nIdleTimer = 0;
+  function BumpIdle() {
+    clearTimeout(g_nIdleTimer);
+    if (g_objVault.objKey && !g_objVault.bRemembered) g_nIdleTimer = setTimeout(() => Lock('20분 동안 사용이 없어 자동으로 잠갔어요'), g_nAutoLockMs);
+  }
+  ['click', 'keydown', 'touchstart'].forEach((strEv) => document.addEventListener(strEv, BumpIdle, { passive: true }));
+
+  /* ---------- 연결 화면 (키 하나) ---------- */
+  function FillConnectForm() {
+    Q('#cOwner').value = g_objConfig.owner;
+    Q('#cRepo').value = g_objConfig.repo;
+    Q('#cBranch').value = g_objConfig.branch;
+    Q('#cPath').value = g_objConfig.path;
+    Q('#cToken').value = '';
+    Q('#cToken').placeholder = g_objConfig.token ? (g_objConfig.bSharedToken ? `${g_objConfig.strSharedFrom} 토큰 사용 중` : '저장된 토큰 사용 중') : 'github_pat_...';
+    Q('#cRepoSum').textContent = HasRepo() ? `저장소: ${g_objConfig.owner}/${g_objConfig.repo} (${g_objConfig.branch})` : '저장소 정보 (입력 필요)';
+    Q('#cRepoBox').open = !HasRepo();
+  }
+
+  /** 입력값을 설정에 반영하고 저장소 확인. 저장소가 바뀌면 암호 상태를 초기화 */
+  async function ApplyConnection(objIn) {
+    const strBefore = RepoKey();
+    g_objConfig.owner = objIn.owner;
+    g_objConfig.repo = objIn.repo;
+    g_objConfig.branch = objIn.branch || 'main';
+    g_objConfig.path = CleanPath(objIn.path);
+    if (objIn.token) { g_objConfig.token = objIn.token; g_objConfig.bSharedToken = false; g_objConfig.strSharedFrom = ''; }
+    if (!HasRepo()) throw new Error('소유자와 저장소를 입력하세요');
+    if (!g_objConfig.token) throw new Error('개인 액세스 토큰을 입력하세요');
+    const objInfo = await VerifyRepo();
+    SaveConfig(true);
+    if (strBefore !== RepoKey()) { g_objVault.objMeta = null; g_objVault.objKey = null; g_objVault.bRemembered = false; g_objState.objData = null; }
+    return objInfo;
+  }
+
+  Q('#cForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const elBtn = Q('#cBtn');
+    Q('#cErr').textContent = '';
+    if (!window.crypto || !crypto.subtle) { Q('#cErr').textContent = '이 브라우저 환경에서는 암호화를 쓸 수 없어요. https 주소(github.io)에서 열어 주세요'; return; }
+    elBtn.disabled = true;
+    elBtn.textContent = '연결 확인 중…';
+    try {
+      const objInfo = await ApplyConnection({ owner: Q('#cOwner').value.trim(), repo: Q('#cRepo').value.trim(), branch: Q('#cBranch').value.trim(), path: Q('#cPath').value, token: Q('#cToken').value.trim() });
+      Toast(objInfo.bPrivate ? 'GitHub에 연결했어요' : 'GitHub에 연결했어요 · 공개 저장소이니 강한 암호를 쓰세요');
+      await Open();
+    } catch (er) {
+      console.error('연결 실패', er);
+      Q('#cErr').textContent = er.message;
+      Shake(Q('#cForm'));
+    } finally {
+      elBtn.disabled = false;
+      elBtn.textContent = '연결';
+    }
+  });
+
+  /* ---------- 처음 암호 만들기 ---------- */
+  Q('#sForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const elBtn = Q('#sBtn');
+    const strPw1 = Q('#sPw1').value;
+    const strPw2 = Q('#sPw2').value;
+    const elErr = Q('#sErr');
+    elErr.textContent = '';
+    if (strPw1.length < g_nMinPassword) { elErr.textContent = `암호는 ${g_nMinPassword}자 이상이어야 해요`; Q('#sPw1').focus(); return; }
+    if (strPw1 !== strPw2) { elErr.textContent = '두 암호가 서로 달라요'; Q('#sPw2').focus(); return; }
+    elBtn.disabled = true;
+    elBtn.textContent = '만드는 중…';
+    try {
+      const objMeta = NewMeta();
+      const objKey = await DeriveKey(strPw1, objMeta.kdf);
+      const objData = { people: [], updatedAt: new Date().toISOString() };
+      const strFile = await EncodeFile(objData, objMeta, objKey);
+      const objRes = await PutRemote(strFile, null);
+      if (objRes.status === 409 || objRes.status === 422) { Toast('다른 기기에서 먼저 데이터를 만들었어요. 그 암호로 열어 주세요', true); await Open(); return; }
+      if (!objRes.ok) throw await ApiError(objRes);
+      g_objVault.objMeta = objMeta;
+      g_objVault.objKey = objKey;
+      g_objState.objData = NormalizeData(objData);
+      g_objState.objFile = JSON.parse(strFile);
+      g_objState.strSha = (await objRes.json()).content.sha;
+      g_objVault.bRemembered = false;
+      if (Q('#sRemember').checked) {
+        try { await RememberKey(objKey); g_objVault.bRemembered = true; } catch (er) { console.warn('키 기억 실패', er); Toast('이 브라우저에서는 기억하기를 쓸 수 없어요'); }
+      }
+      Q('#sPw1').value = '';
+      Q('#sPw2').value = '';
+      EnterApp();
+      Toast('암호화된 데이터 파일을 만들었어요');
+    } catch (er) {
+      console.error('암호 생성 실패', er);
+      elErr.textContent = er.message;
+    } finally {
+      elBtn.disabled = false;
+      elBtn.textContent = '암호 만들고 시작';
+    }
+  });
+
+  /* ---------- 잠금 해제 ---------- */
+  Q('#uForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const strPw = Q('#uPw').value;
+    const elErr = Q('#uErr');
+    const elBtn = Q('#uBtn');
+    if (!strPw) { Q('#uPw').focus(); return; }
+    elBtn.disabled = true;
+    elErr.textContent = '';
+    elBtn.textContent = '확인 중…';
+    try {
+      // 그사이 다른 기기에서 암호가 바뀌었을 수 있으므로 최신 파일로 확인
+      try {
+        const objR = await FetchRemote();
+        if (objR) { g_objState.objFile = objR.objFile; g_objState.strSha = objR.strSha; g_objVault.objMeta = { id: objR.objFile.id, kdf: objR.objFile.kdf }; }
+      } catch (er) { console.warn('최신 파일 확인 실패, 이전에 받은 파일로 진행', er); }
+      if (!g_objState.objFile) { await Open(); return; }
+      const objKey = await DeriveKey(strPw, g_objVault.objMeta.kdf);
+      let objData;
+      try { objData = await DecodeFile(g_objState.objFile, objKey); } catch {
+        elErr.textContent = '암호가 맞지 않아요';
+        Shake(Q('#uForm'));
+        Q('#uPw').select();
+        return;
+      }
+      g_objVault.objKey = objKey;
+      g_objState.objData = objData;
+      g_objVault.bRemembered = false;
+      if (Q('#uRemember').checked) {
+        try { await RememberKey(objKey); g_objVault.bRemembered = true; } catch (er) { console.warn('키 기억 실패', er); Toast('이 브라우저에서는 기억하기를 쓸 수 없어요'); }
+      }
+      Q('#uPw').value = '';
+      EnterApp();
+    } catch (er) {
+      console.error('잠금 해제 실패', er);
+      elErr.textContent = er.message;
+    } finally {
+      elBtn.disabled = false;
+      elBtn.textContent = '열기';
+    }
+  });
+
+  Q('#btnLock').addEventListener('click', () => Lock('잠갔어요'));
+
+  /* ================= 목록 ================= */
+  const StatusOf = (objP) => (objP.reg && objP.reg.date ? 'reg' : (objP.studies.length ? 'study' : 'visit'));
+
+  function RenderList() {
+    if (!g_objState.objData) return;
+    const arrPeople = g_objState.objData.people;
+    const strYm = Today().slice(0, 7);
+    const Count = (strKey) => arrPeople.filter((objP) => StatusOf(objP) === strKey).length;
+    Q('#stats').innerHTML = [['s1', arrPeople.length, '전체 새가족'], ['s2', arrPeople.filter((objP) => objP.visitDate.startsWith(strYm)).length, '이번 달 방문'], ['s3', Count('study'), '성경공부 진행 중'], ['s4', Count('reg'), '교인 등록 완료']]
+      .map(([strCls, n, strLabel]) => `<div class="stat ${strCls}"><b>${n}</b><span>${strLabel}</span></div>`).join('');
+    Q('#chips').innerHTML = g_arrFilters.map(([strKey, strLabel]) => `<button type="button" class="chip" data-f="${strKey}" aria-pressed="${g_objState.strFilter === strKey}">${strLabel}</button>`).join('');
+
+    const strQ = Q('#q').value.trim().toLowerCase();
+    let arrList = arrPeople.filter((objP) => g_objState.strFilter === 'all' || StatusOf(objP) === g_objState.strFilter);
+    if (strQ) arrList = arrList.filter((objP) => [objP.name, objP.phone, objP.motive, objP.purpose, objP.memo, objP.reg ? objP.reg.community : '', ...objP.studies.map((s) => s.leader)].join(' ').toLowerCase().includes(strQ));
+    const strSort = Q('#sort').value;
+    if (strSort === 'name') arrList.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    else if (strSort === 'visit-asc') arrList.sort((a, b) => a.visitDate.localeCompare(b.visitDate));
+    else arrList.sort((a, b) => b.visitDate.localeCompare(a.visitDate));
+
+    const elCards = Q('#cards');
+    if (!arrPeople.length) { elCards.innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>아직 등록된 새가족이 없어요</h3><p>오른쪽 위 ‘+ 새가족 추가’로 첫 방문자를 기록해 보세요.</p></div>'; return; }
+    if (!arrList.length) { elCards.innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>조건에 맞는 사람이 없어요</h3><p>검색어나 필터를 바꿔 보세요.</p></div>'; return; }
+    elCards.innerHTML = arrList.map((objP) => {
+      const [strLabel, strCls] = g_objStatus[StatusOf(objP)];
+      const setDone = new Set(objP.studies.map((s) => s.course));
+      const strLast = objP.studies.map((s) => s.date).filter(Boolean).sort().pop();
+      return `<button type="button" class="pc" data-id="${Esc(objP.id)}">
+        <div class="pc-h"><h3>${Esc(objP.name)}</h3><span class="badge ${strCls}">${strLabel}</span></div>
+        <div class="meta">${objP.visitDate ? `<span>방문 ${Esc(FmtDate(objP.visitDate))}</span>` : ''}${objP.phone ? `<span>${Esc(objP.phone)}</span>` : ''}${objP.reg && objP.reg.community ? `<span>${Esc(objP.reg.community)}</span>` : ''}</div>
+        <div class="prog" aria-label="성경공부 과정 진행">${g_arrCourses.map((strC) => `<i class="${setDone.has(strC) ? 'on' : ''}" title="${Esc(strC)}"></i>`).join('')}</div>
+        <div class="prog-l">성경공부 ${setDone.size}/3 과정${strLast ? ` · 최근 ${Esc(FmtDate(strLast))}` : ''}</div>
+      </button>`;
+    }).join('');
+  }
+  Q('#q').addEventListener('input', RenderList);
+  Q('#sort').addEventListener('change', RenderList);
+  Q('#chips').addEventListener('click', (e) => { const elB = e.target.closest('[data-f]'); if (elB) { g_objState.strFilter = elB.dataset.f; RenderList(); } });
+  Q('#cards').addEventListener('click', (e) => { const elB = e.target.closest('.pc'); if (elB) OpenEditor(elB.dataset.id); });
+  Q('#btnAdd').addEventListener('click', () => OpenEditor(''));
+
+  /* ================= 편집 ================= */
+  function SetTab(strTab) {
+    document.querySelectorAll('.tab').forEach((elB) => elB.setAttribute('aria-selected', String(elB.dataset.t === strTab)));
+    ['t1', 't2', 't3'].forEach((strId) => Q(`#${strId}`).classList.toggle('hide', strId !== strTab));
+  }
+  Q('.tabs').addEventListener('click', (e) => { const elB = e.target.closest('.tab'); if (elB) SetTab(elB.dataset.t); });
+
+  function FillDatalists() {
+    const arrPeople = g_objState.objData.people;
+    const Uniq = (arr) => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+    Q('#dlLeader').innerHTML = Uniq(arrPeople.flatMap((objP) => objP.studies.map((s) => s.leader))).map((v) => `<option value="${Esc(v)}">`).join('');
+    Q('#dlComm').innerHTML = Uniq(arrPeople.map((objP) => (objP.reg ? objP.reg.community : ''))).map((v) => `<option value="${Esc(v)}">`).join('');
+  }
+
+  function StudyRowHtml(objS, i) {
+    return `<div class="sr" data-sid="${Esc(objS.id)}">
+      <div class="sr-h"><span>기록 ${i + 1}</span><button type="button" class="danger" data-rm>삭제</button></div>
+      <div class="grid3">
+        <div class="f"><label>성경공부 과정</label><select data-k="course">${g_arrCourses.map((strC) => `<option${strC === objS.course ? ' selected' : ''}>${Esc(strC)}</option>`).join('')}</select></div>
+        <div class="f"><label>인도자</label><input data-k="leader" list="dlLeader" maxlength="30" value="${Esc(objS.leader)}"></div>
+        <div class="f"><label>날짜</label><input data-k="date" type="date" value="${Esc(objS.date)}"></div>
+      </div>
+      <div><label>메모</label><textarea data-k="memo" maxlength="1000" style="min-height:64px">${Esc(objS.memo)}</textarea></div>
+    </div>`;
+  }
+  function ReadStudies() {
+    return [...Q('#studies').querySelectorAll('.sr')].map((elRow) => {
+      const objS = { id: elRow.dataset.sid };
+      elRow.querySelectorAll('[data-k]').forEach((elIn) => { objS[elIn.dataset.k] = elIn.value.trim(); });
+      return objS;
+    });
+  }
+  function RenderStudies(arrStudies) {
+    Q('#studies').innerHTML = arrStudies.length ? arrStudies.map(StudyRowHtml).join('') : '<p class="empty" style="padding:20px">아직 성경공부 기록이 없어요.</p>';
+  }
+  Q('#addStudy').addEventListener('click', () => {
+    const arrCur = ReadStudies();
+    const setUsed = new Set(arrCur.map((s) => s.course));
+    const objLast = arrCur[arrCur.length - 1];
+    arrCur.push({ id: NewId(), course: g_arrCourses.find((strC) => !setUsed.has(strC)) || g_arrCourses[0], leader: objLast ? objLast.leader : '', date: Today(), memo: '' });
+    RenderStudies(arrCur);
+    Q('#studies').lastElementChild.querySelector('select').focus();
+  });
+  Q('#studies').addEventListener('click', (e) => {
+    if (!e.target.matches('[data-rm]')) return;
+    const strId = e.target.closest('.sr').dataset.sid;
+    RenderStudies(ReadStudies().filter((s) => s.id !== strId));
+  });
+
+  function OpenEditor(strId) {
+    const objP = strId ? g_objState.objData.people.find((x) => x.id === strId) : null;
+    if (strId && !objP) return;
+    g_objState.strEditId = objP ? objP.id : null;
+    FillDatalists();
+    Q('#mTitle').textContent = objP ? `${objP.name} 님` : '새가족 추가';
+    Q('#fName').value = objP ? objP.name : '';
+    Q('#fVisit').value = objP ? objP.visitDate : Today();
+    Q('#fMotive').value = objP ? objP.motive : '';
+    Q('#fPurpose').value = objP ? objP.purpose : '';
+    Q('#fFaith').value = objP ? objP.faith : '';
+    Q('#fPhone').value = objP ? objP.phone : '';
+    Q('#fMemo').value = objP ? objP.memo : '';
+    RenderStudies(objP ? objP.studies.slice().sort((a, b) => a.date.localeCompare(b.date)) : []);
+    Q('#fRegDate').value = objP && objP.reg ? objP.reg.date : '';
+    Q('#fComm').value = objP && objP.reg ? objP.reg.community : '';
+    Q('#mDel').classList.toggle('hide', !objP);
+    SetTab('t1');
+    Q('#ov').classList.remove('hide');
+    Q('#fName').focus();
+  }
+
+  function CloseAll() { ['#ov', '#setOv', '#cf'].forEach((strSel) => Q(strSel).classList.add('hide')); }
+  document.querySelectorAll('[data-close]').forEach((elB) => elB.addEventListener('click', () => elB.closest('.ov').classList.add('hide')));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!Q('#cf').classList.contains('hide')) { Q('#cfNo').click(); return; }
+    Q('#ov').classList.add('hide');
+    Q('#setOv').classList.add('hide');
+  });
+
+  Q('#mForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const strName = Q('#fName').value.trim();
+    const strVisit = Q('#fVisit').value;
+    if (!strName || !strVisit) { SetTab('t1'); Toast('이름과 방문일은 꼭 입력해 주세요', true); (strName ? Q('#fVisit') : Q('#fName')).focus(); return; }
+    const strRegDate = Q('#fRegDate').value;
+    const strComm = Q('#fComm').value.trim();
+    if (strComm && !strRegDate) { SetTab('t3'); Toast('소속 공동체를 입력했다면 등록 날짜도 입력해 주세요', true); Q('#fRegDate').focus(); return; }
+    const strNow = new Date().toISOString();
+    const strId = g_objState.strEditId || NewId();
+    const bNew = !g_objState.strEditId;
+    const objRec = {
+      id: strId, name: strName, visitDate: strVisit, motive: Q('#fMotive').value.trim(), purpose: Q('#fPurpose').value.trim(),
+      faith: Q('#fFaith').value, phone: Q('#fPhone').value.trim(), memo: Q('#fMemo').value.trim(),
+      studies: ReadStudies(), reg: strRegDate || strComm ? { date: strRegDate, community: strComm } : null, updatedAt: strNow,
+    };
+    Q('#mSave').disabled = true;
+    // fnApply는 충돌 시 다시 호출되므로 매번 사본을 넣음
+    const bOk = await Commit((objD) => {
+      const i = objD.people.findIndex((x) => x.id === strId);
+      if (i < 0) objD.people.push({ ...Clone(objRec), createdAt: strNow });
+      else objD.people[i] = { ...objD.people[i], ...Clone(objRec) };
+    }, bNew ? `${strName} 님을 추가했어요` : `${strName} 님 정보를 저장했어요`);
+    Q('#mSave').disabled = false;
+    if (bOk) Q('#ov').classList.add('hide');
+  });
+
+  Q('#mDel').addEventListener('click', async () => {
+    const objP = g_objState.objData.people.find((x) => x.id === g_objState.strEditId);
+    if (!objP) return;
+    if (!await Ask(`${objP.name} 님의 모든 기록을 삭제할까요?\n되돌릴 수 없어요. (GitHub 이력에는 암호화된 이전본이 남아요)`)) return;
+    const strId = objP.id;
+    const bOk = await Commit((objD) => { objD.people = objD.people.filter((x) => x.id !== strId); }, `${objP.name} 님 기록을 삭제했어요`);
+    if (bOk) Q('#ov').classList.add('hide');
+  });
+
+  /* ================= 연결 설정 ================= */
+  function SetGhStatus(strMsg, bWarn) {
+    const elS = Q('#ghStatus');
+    elS.textContent = strMsg;
+    elS.classList.toggle('warn', !!bWarn);
+  }
+
+  function OpenSettings() {
+    Q('#ghOwner').value = g_objConfig.owner;
+    Q('#ghRepo').value = g_objConfig.repo;
+    Q('#ghBranch').value = g_objConfig.branch;
+    Q('#ghPath').value = g_objConfig.path;
+    Q('#ghToken').value = '';
+    Q('#ghToken').placeholder = g_objConfig.token ? (g_objConfig.bSharedToken ? `${g_objConfig.strSharedFrom} 토큰 사용 중` : '저장된 토큰 사용 중') : 'github_pat_...';
+    Q('#ghHelp').textContent = g_objConfig.bSharedToken
+      ? `같은 주소의 ${g_objConfig.strSharedFrom}에 저장된 연결 정보를 그대로 쓰고 있어요. 그 앱의 토큰을 바꾸면 여기도 함께 바뀌어요. 다른 토큰을 쓰려면 새로 입력하세요.`
+      : 'Fine-grained 토큰에서 이 저장소를 선택하고 Contents 권한을 Read and write로 발급하세요. 토큰은 이 기기 브라우저에만 저장돼요.';
+    if (!HasRepo()) SetGhStatus('저장소 정보를 입력하세요. github.io 주소로 접속하면 자동으로 채워져요.', true);
+    else if (!g_objConfig.token) SetGhStatus('토큰이 없어요. 토큰을 입력해야 데이터를 읽고 쓸 수 있어요.', true);
+    else SetGhStatus(`연결됨 · ${g_objConfig.owner}/${g_objConfig.repo} (${g_objConfig.branch}) · ${DataPath()}`, false);
+    Q('#pwBox').classList.toggle('hide', !g_objVault.objKey);
+    Q('#pwErr').textContent = '';
+    Q('#setOv').classList.remove('hide');
+  }
+  Q('#btnSettings').addEventListener('click', OpenSettings);
+
+  Q('#ghSave').addEventListener('click', async () => {
+    const elBtn = Q('#ghSave');
+    elBtn.disabled = true;
+    SetGhStatus('연결 확인 중…', false);
+    const strBefore = RepoKey();
+    try {
+      const objInfo = await ApplyConnection({ owner: Q('#ghOwner').value.trim(), repo: Q('#ghRepo').value.trim(), branch: Q('#ghBranch').value.trim(), path: Q('#ghPath').value, token: Q('#ghToken').value.trim() });
+      SetGhStatus(`연결됨 · ${g_objConfig.owner}/${g_objConfig.repo} (${g_objConfig.branch})${objInfo.bPrivate ? ' · 비공개 저장소' : ' · 공개 저장소: 암호화 파일은 누구나 받을 수 있으니 강한 암호를 쓰세요'}`, !objInfo.bPrivate);
+      Toast('GitHub에 연결했어요');
+      if (strBefore !== RepoKey() || g_objState.strPanel !== 'app') { Q('#setOv').classList.add('hide'); await Open(); }
+    } catch (e) {
+      console.error('연결 확인 실패', e);
+      SetGhStatus(e.message, true);
+    } finally {
+      elBtn.disabled = false;
+    }
+  });
+
+  Q('#ghClear').addEventListener('click', async () => {
+    if (!g_objConfig.token) return;
+    if (g_objConfig.bSharedToken) { Toast(`${g_objConfig.strSharedFrom}의 토큰이에요. 그 앱에서 지워 주세요`); return; }
+    if (!await Ask('이 기기에서 토큰을 지울까요?\nGitHub에 저장된 데이터는 그대로 남아요.')) return;
+    g_objConfig.token = '';
+    SaveConfig(false);
+    LoadConfig();
+    g_objVault.objKey = null;
+    g_objVault.bRemembered = false;
+    g_objState.objData = null;
+    await ForgetKeys();
+    CloseAll();
+    await Open();
+  });
+
+  /* ---------- 데이터 암호 변경 (파일 1개를 새 키로 다시 암호화) ---------- */
+  Q('#pwApply').addEventListener('click', async () => {
+    const elBtn = Q('#pwApply');
+    const elErr = Q('#pwErr');
+    const strPw1 = Q('#pwNew1').value;
+    const strPw2 = Q('#pwNew2').value;
+    elErr.textContent = '';
+    if (strPw1.length < g_nMinPassword) { elErr.textContent = `암호는 ${g_nMinPassword}자 이상이어야 해요`; Q('#pwNew1').focus(); return; }
+    if (strPw1 !== strPw2) { elErr.textContent = '두 암호가 서로 달라요'; Q('#pwNew2').focus(); return; }
+    if (!await Ask('새 암호로 데이터를 다시 암호화해요.\n다른 관리자 기기에서도 새 암호로 다시 열어야 해요. 계속할까요?')) return;
+    elBtn.disabled = true;
+    elBtn.textContent = '바꾸는 중…';
+    try {
+      await Serialize(async () => {
+        const objR = await FetchRemote();
+        if (!objR) throw new Error('저장소의 데이터 파일이 사라졌어요');
+        if (objR.objFile.id !== g_objVault.objMeta.id) { OnVaultChanged(objR); throw new Error('다른 기기에서 이미 암호가 바뀌었어요'); }
+        const objData = await DecodeFile(objR.objFile, g_objVault.objKey);
+        const objMeta = NewMeta();
+        const objKey = await DeriveKey(strPw1, objMeta.kdf);
+        const strFile = await EncodeFile(objData, objMeta, objKey);
+        const objRes = await PutRemote(strFile, objR.strSha);
+        if (!objRes.ok) throw await ApiError(objRes);
+        const bRemember = g_objVault.bRemembered;
+        await ForgetKeys();
+        g_objVault.objMeta = objMeta;
+        g_objVault.objKey = objKey;
+        g_objState.objData = objData;
+        g_objState.objFile = JSON.parse(strFile);
+        g_objState.strSha = (await objRes.json()).content.sha;
+        if (bRemember) { try { await RememberKey(objKey); } catch { g_objVault.bRemembered = false; } }
+      });
+      Q('#pwNew1').value = '';
+      Q('#pwNew2').value = '';
+      Q('#setOv').classList.add('hide');
+      RenderList();
+      Toast('데이터 암호를 바꿨어요');
+    } catch (e) {
+      console.error('암호 변경 실패', e);
+      elErr.textContent = e.message;
+    } finally {
+      elBtn.disabled = false;
+      elBtn.textContent = '암호 변경';
+    }
+  });
+
+  /* ================= 공용 대화상자 ================= */
+  function Ask(strMsg) {
+    return new Promise((fnOk) => {
+      Q('#cfMsg').textContent = strMsg;
+      Q('#cf').classList.remove('hide');
+      Q('#cfYes').focus();
+      const fnDone = (bVal) => { Q('#cf').classList.add('hide'); Q('#cfYes').onclick = null; Q('#cfNo').onclick = null; fnOk(bVal); };
+      Q('#cfYes').onclick = () => fnDone(true);
+      Q('#cfNo').onclick = () => fnDone(false);
+    });
+  }
+
+  /* ================= 다른 기기 변경 반영 ================= */
+  /** 화면으로 돌아왔을 때 원격이 바뀌었으면 다시 읽음 */
+  async function Refresh() {
+    if (g_objState.strPanel !== 'app' || g_objState.nPending || !Q('#ov').classList.contains('hide')) return;
+    try {
+      const objR = await FetchRemote();
+      if (!objR || objR.strSha === g_objState.strSha) return;
+      if (objR.objFile.id !== g_objVault.objMeta.id) { OnVaultChanged(objR); Toast('다른 기기에서 데이터 암호가 바뀌었어요'); return; }
+      g_objState.objData = await DecodeFile(objR.objFile, g_objVault.objKey);
+      g_objState.objFile = objR.objFile;
+      g_objState.strSha = objR.strSha;
+      RenderList();
+    } catch (e) { console.warn('새로고침 실패', e); }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Refresh(); });
+  window.addEventListener('storage', (e) => {
+    if (e.key === g_objKeys.strConfig || g_objKeys.arrShared.some(([strKey]) => strKey === e.key)) { LoadConfig(); RenderConn(); }
+  });
+  window.addEventListener('beforeunload', (e) => { if (g_objState.nPending) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ================= 시작 ================= */
+  LoadConfig();
+  Open();
+})();
+</script>
+</body>
+</html>
