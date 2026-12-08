@@ -1,0 +1,14 @@
+{
+  "app": "newfamily-enc",
+  "v": 1,
+  "id": "pmxestgeb0n837t",
+  "alg": "AES-256-GCM",
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 600000,
+    "salt": "RdXN18Miv2Fwc1C5IrsMIA=="
+  },
+  "iv": "nyRmfpDY5ukixY/w",
+  "ct": "nGPNhLSfvy/3rVsU7x3hlEY8BXdnxmqByftHNF5FbuOCmce6WV3j3dkengMtxw9+nUv0kmyVYd7wA45J6tcUSBXXow4="
+}
