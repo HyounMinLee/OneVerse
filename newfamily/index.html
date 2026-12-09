@@ -49,6 +49,9 @@ label{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--mint-ink)}
 .pill.off i{background:var(--rose)}.pill.busy i{background:var(--peach-ink);animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.3}}
+.icon-btn{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--card);color:var(--sub)}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn[aria-current=page]{background:var(--lav);color:#fff}
 </style>
 <header class="top">
  <div class="top-in">
@@ -58,9 +61,8 @@ label{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
   </div>
   <div class="top-act">
    <span class="pill off" id="conn"><i></i><span>연결 안 됨</span></span>
-   <button class="ghost" id="btnSettings">연결 설정</button>
-   <button class="ghost hide" id="btnLock">잠그기</button>
    <button class="pri hide" id="btnAdd">+ 새가족 추가</button>
+   <button type="button" class="icon-btn" id="btnSettings" aria-label="설정" title="설정"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
  </div>
 </header>
@@ -143,10 +145,10 @@ details.help ol{padding-left:20px}
  </section>
 
 <style>
-#app .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
-.stat{border-radius:20px;padding:18px 20px;background:var(--card);box-shadow:var(--shadow)}
-.stat b{display:block;font-family:"Gowun Dodum",sans-serif;font-size:clamp(30px,4vw,40px);font-weight:400;line-height:1.1}
-.stat span{font-size:14px;color:var(--sub)}
+#app .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{border-radius:14px;padding:9px 14px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:baseline;gap:8px}
+.stat b{font-family:"Gowun Dodum",sans-serif;font-size:clamp(20px,2.4vw,26px);font-weight:400;line-height:1.1}
+.stat span{font-size:13px;color:var(--sub);word-break:keep-all;line-height:1.3}
 .stat.s1{background:var(--lav-soft)}.stat.s2{background:var(--peach)}.stat.s3{background:var(--sky)}.stat.s4{background:var(--mint)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
 .tools input{flex:1 1 220px;width:auto}
@@ -169,7 +171,7 @@ details.help ol{padding-left:20px}
 .prog-l{font-size:12px;color:var(--sub);margin-top:6px}
 .empty{text-align:center;padding:56px 20px;color:var(--sub)}
 .empty h3{color:var(--ink);font-size:24px;margin-bottom:8px}
-@media(max-width:760px){#app .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#app .stats{gap:6px}.stat{flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px}.stat span{font-size:11px}}
 </style>
  <section id="app" class="hide">
   <div class="stats" id="stats"></div>
@@ -183,6 +185,54 @@ details.help ol{padding-left:20px}
    </select>
   </div>
   <div class="cards" id="cards"></div>
+ </section>
+
+<style>
+.set-wrap{max-width:720px;margin:auto}
+.set-h{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.set-h h2{font-size:28px}
+.set-card{margin-bottom:16px}
+.set-card h3{font-size:20px;margin-bottom:14px}
+.set-card h4{font-family:"Gowun Dodum","Noto Sans KR",sans-serif;font-weight:400;font-size:17px;margin:22px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+.set-act{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:600px){.set-act{flex-direction:column-reverse}.set-act button{width:100%}}
+</style>
+ <section id="pSettings" class="hide">
+  <div class="set-wrap">
+   <div class="set-h">
+    <button type="button" class="ghost" id="setBack">← 돌아가기</button>
+    <h2>설정</h2>
+   </div>
+   <div class="panel set-card">
+    <h3>GitHub 연결</h3>
+    <p class="ok-note" id="ghStatus"></p>
+    <div class="grid2">
+     <div class="f"><label for="ghOwner">소유자 (owner)</label><input id="ghOwner" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+     <div class="f"><label for="ghRepo">저장소 (repo)</label><input id="ghRepo" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+     <div class="f"><label for="ghBranch">브랜치</label><input id="ghBranch" placeholder="main" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+     <div class="f"><label for="ghPath">데이터 폴더</label><input id="ghPath" placeholder="newfamily/data" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="f"><label for="ghToken">개인 액세스 토큰</label><input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false"></div>
+    <p class="note" id="ghHelp"></p>
+    <div class="set-act">
+     <button type="button" class="danger" id="ghClear">토큰 지우기</button>
+     <button type="button" class="pri" id="ghSave">저장 및 확인</button>
+    </div>
+   </div>
+
+   <div class="panel set-card" id="secBox">
+    <h3>보안</h3>
+    <p class="note" id="lockNote"></p>
+    <button type="button" class="ghost" id="btnLock" style="width:100%">지금 잠그기</button>
+    <h4>데이터 암호 변경</h4>
+    <div class="err" id="pwErr"></div>
+    <div class="grid2">
+     <div class="f"><label for="pwNew1">새 암호 (8자 이상)</label><input id="pwNew1" type="password" autocomplete="new-password" spellcheck="false"></div>
+     <div class="f"><label for="pwNew2">새 암호 확인</label><input id="pwNew2" type="password" autocomplete="new-password" spellcheck="false"></div>
+    </div>
+    <button type="button" id="pwApply" style="width:100%">암호 변경</button>
+   </div>
+  </div>
  </section>
 </main>
 
@@ -228,7 +278,7 @@ details.help ol{padding-left:20px}
    <div class="f"><label for="fMemo">메모</label><textarea id="fMemo" maxlength="2000"></textarea></div>
   </div>
   <div id="t2" class="hide">
-   <div class="note">진행한 성경공부를 날짜별로 기록합니다. 과정은 세 가지 중에서 선택하세요.</div>
+   <div class="note">진행한 성경공부를 날짜별로 기록합니다. 정규 3과정 외의 공부는 ‘기타’를 고르고 과정명을 적어 주세요. 기타는 진행률에 포함되지 않아요.</div>
    <div id="studies"></div>
    <button type="button" id="addStudy" style="width:100%">+ 성경공부 기록 추가</button>
   </div>
@@ -244,36 +294,6 @@ details.help ol{padding-left:20px}
    <div><button type="button" class="ghost" data-close>취소</button><button type="submit" class="pri" id="mSave">저장</button></div>
   </div>
  </form>
-</div>
-
-<!-- 연결 설정 -->
-<div class="ov hide" id="setOv" role="dialog" aria-modal="true" aria-labelledby="setTitle">
- <div class="modal" style="width:min(560px,100%)">
-  <div class="m-h"><h2 id="setTitle">연결 설정</h2><button type="button" class="x" data-close aria-label="닫기">×</button></div>
-  <p class="ok-note" id="ghStatus"></p>
-  <div class="grid2">
-   <div class="f"><label for="ghOwner">소유자 (owner)</label><input id="ghOwner" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-   <div class="f"><label for="ghRepo">저장소 (repo)</label><input id="ghRepo" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-   <div class="f"><label for="ghBranch">브랜치</label><input id="ghBranch" placeholder="main" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-   <div class="f"><label for="ghPath">데이터 폴더</label><input id="ghPath" placeholder="newfamily/data" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-  </div>
-  <div class="f"><label for="ghToken">개인 액세스 토큰</label><input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false"></div>
-  <p class="note" id="ghHelp"></p>
-  <div class="m-f" style="margin-top:4px;border:0;padding-top:0">
-   <button type="button" class="danger" id="ghClear">토큰 지우기</button>
-   <div><button type="button" class="pri" id="ghSave">저장 및 확인</button></div>
-  </div>
-
-  <div id="pwBox">
-   <h3>데이터 암호 변경</h3>
-   <div class="err" id="pwErr"></div>
-   <div class="grid2">
-    <div class="f"><label for="pwNew1">새 암호 (8자 이상)</label><input id="pwNew1" type="password" autocomplete="new-password" spellcheck="false"></div>
-    <div class="f"><label for="pwNew2">새 암호 확인</label><input id="pwNew2" type="password" autocomplete="new-password" spellcheck="false"></div>
-   </div>
-   <button type="button" id="pwApply" style="width:100%">암호 변경</button>
-  </div>
- </div>
 </div>
 
 <div class="ov hide" id="cf" role="alertdialog" aria-modal="true" aria-labelledby="cfMsg">
@@ -294,7 +314,9 @@ details.help ol{padding-left:20px}
   'use strict';
 
   /* ================= 상수 ================= */
-  const g_arrCourses = ['회개하고 복음을 믿으라', '우리는 무엇을 믿는가', '하나님이 기뻐하시는 교회 생활'];
+  const g_arrCourses = ['회개하고 복음을 믿으라', '우리는 무엇을 믿는가', '하나님이 기뻐하시는 교회 생활']; // 진행률(3단계)에 포함되는 정규 과정
+  const g_strEtcCourse = '기타'; // 진행률에 포함하지 않는 기타 과정 (과정명은 직접 입력)
+  const g_arrCourseOptions = [...g_arrCourses, g_strEtcCourse];
   // 같은 주소(github.io)의 다른 앱에 저장된 연결 정보를 함께 사용
   const g_objKeys = { strConfig: 'newfamily.github', arrShared: [['dailyVerse.github', '성경 구절 앱'], ['ledger.github', '가계부 앱']] };
   const g_strApi = 'https://api.github.com';
@@ -474,7 +496,8 @@ details.help ol{padding-left:20px}
     if (!objRaw || typeof objRaw !== 'object') return null;
     return {
       id: Str(objRaw.id, 40) || NewId(),
-      course: g_arrCourses.includes(objRaw.course) ? objRaw.course : g_arrCourses[0],
+      course: g_arrCourseOptions.includes(objRaw.course) ? objRaw.course : g_arrCourses[0],
+      etc: objRaw.course === g_strEtcCourse ? Str(objRaw.etc, 40) : '',
       leader: Str(objRaw.leader, 30),
       date: IsDate(objRaw.date) ? objRaw.date : '',
       memo: Str(objRaw.memo, 1000),
@@ -547,7 +570,8 @@ details.help ol{padding-left:20px}
   }
 
   /* ================= 상태 ================= */
-  const g_objState = { objData: null, strSha: null, objFile: null, strEditId: null, strFilter: 'all', nPending: 0, strPanel: '' };
+  const g_objState = { objData: null, strSha: null, objFile: null, strEditId: null, strFilter: 'all', nPending: 0, strPanel: '', strReturnPanel: '' };
+  let g_bSettingsHistory = false; // 설정 화면용 history 항목을 넣었는지 (모바일 뒤로 가기 지원)
 
   // GitHub는 같은 파일에 동시 커밋하면 충돌하므로 모든 쓰기를 순차 실행
   let g_objWriteChain = Promise.resolve();
@@ -610,13 +634,19 @@ details.help ol{padding-left:20px}
   }
 
   /* ================= 화면 전환 ================= */
-  const g_arrPanels = ['pLoading', 'pConnect', 'pSetup', 'pUnlock', 'app'];
+  const g_arrPanels = ['pLoading', 'pConnect', 'pSetup', 'pUnlock', 'app', 'pSettings'];
   function ShowPanel(strPanel) {
+    const strPrev = g_objState.strPanel;
     g_objState.strPanel = strPanel;
     g_arrPanels.forEach((strId) => Q(`#${strId}`).classList.toggle('hide', strId !== strPanel));
     const bApp = strPanel === 'app';
     Q('#btnAdd').classList.toggle('hide', !bApp);
-    Q('#btnLock').classList.toggle('hide', !bApp);
+    Q('#btnSettings').setAttribute('aria-current', strPanel === 'pSettings' ? 'page' : 'false');
+    // 잠금·재연결 등으로 설정 화면을 코드에서 벗어나면 주소의 #settings 제거
+    if (strPrev === 'pSettings' && strPanel !== 'pSettings' && g_bSettingsHistory) {
+      g_bSettingsHistory = false;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 무시 */ }
+    }
     RenderConn();
     if (strPanel === 'pUnlock') { Q('#uErr').textContent = ''; Q('#uPw').value = ''; setTimeout(() => Q('#uPw').focus(), 50); }
     if (strPanel === 'pSetup') { Q('#sErr').textContent = ''; setTimeout(() => Q('#sPw1').focus(), 50); }
@@ -626,7 +656,7 @@ details.help ol{padding-left:20px}
   function RenderConn() {
     const elPill = Q('#conn');
     const bBusy = g_objState.nPending > 0;
-    const bOpen = g_objState.strPanel === 'app';
+    const bOpen = !!g_objVault.objKey && !!g_objState.objData;
     elPill.className = `pill${bBusy ? ' busy' : bOpen ? '' : ' off'}`;
     let strText = '연결 안 됨';
     if (bBusy) strText = '저장 중…';
@@ -851,7 +881,7 @@ details.help ol{padding-left:20px}
 
     const strQ = Q('#q').value.trim().toLowerCase();
     let arrList = arrPeople.filter((objP) => g_objState.strFilter === 'all' || StatusOf(objP) === g_objState.strFilter);
-    if (strQ) arrList = arrList.filter((objP) => [objP.name, objP.phone, objP.motive, objP.purpose, objP.memo, objP.reg ? objP.reg.community : '', ...objP.studies.map((s) => s.leader)].join(' ').toLowerCase().includes(strQ));
+    if (strQ) arrList = arrList.filter((objP) => [objP.name, objP.phone, objP.motive, objP.purpose, objP.memo, objP.reg ? objP.reg.community : '', ...objP.studies.map((s) => `${s.leader} ${s.etc}`)].join(' ').toLowerCase().includes(strQ));
     const strSort = Q('#sort').value;
     if (strSort === 'name') arrList.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
     else if (strSort === 'visit-asc') arrList.sort((a, b) => a.visitDate.localeCompare(b.visitDate));
@@ -862,13 +892,14 @@ details.help ol{padding-left:20px}
     if (!arrList.length) { elCards.innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>조건에 맞는 사람이 없어요</h3><p>검색어나 필터를 바꿔 보세요.</p></div>'; return; }
     elCards.innerHTML = arrList.map((objP) => {
       const [strLabel, strCls] = g_objStatus[StatusOf(objP)];
-      const setDone = new Set(objP.studies.map((s) => s.course));
+      const setDone = new Set(objP.studies.map((s) => s.course).filter((strC) => g_arrCourses.includes(strC)));
+      const nEtc = objP.studies.filter((s) => s.course === g_strEtcCourse).length;
       const strLast = objP.studies.map((s) => s.date).filter(Boolean).sort().pop();
       return `<button type="button" class="pc" data-id="${Esc(objP.id)}">
         <div class="pc-h"><h3>${Esc(objP.name)}</h3><span class="badge ${strCls}">${strLabel}</span></div>
         <div class="meta">${objP.visitDate ? `<span>방문 ${Esc(FmtDate(objP.visitDate))}</span>` : ''}${objP.phone ? `<span>${Esc(objP.phone)}</span>` : ''}${objP.reg && objP.reg.community ? `<span>${Esc(objP.reg.community)}</span>` : ''}</div>
         <div class="prog" aria-label="성경공부 과정 진행">${g_arrCourses.map((strC) => `<i class="${setDone.has(strC) ? 'on' : ''}" title="${Esc(strC)}"></i>`).join('')}</div>
-        <div class="prog-l">성경공부 ${setDone.size}/3 과정${strLast ? ` · 최근 ${Esc(FmtDate(strLast))}` : ''}</div>
+        <div class="prog-l">성경공부 ${setDone.size}/${g_arrCourses.length} 과정${nEtc ? ` · 기타 ${nEtc}회` : ''}${strLast ? ` · 최근 ${Esc(FmtDate(strLast))}` : ''}</div>
       </button>`;
     }).join('');
   }
@@ -896,10 +927,11 @@ details.help ol{padding-left:20px}
     return `<div class="sr" data-sid="${Esc(objS.id)}">
       <div class="sr-h"><span>기록 ${i + 1}</span><button type="button" class="danger" data-rm>삭제</button></div>
       <div class="grid3">
-        <div class="f"><label>성경공부 과정</label><select data-k="course">${g_arrCourses.map((strC) => `<option${strC === objS.course ? ' selected' : ''}>${Esc(strC)}</option>`).join('')}</select></div>
+        <div class="f"><label>성경공부 과정</label><select data-k="course">${g_arrCourseOptions.map((strC) => `<option${strC === objS.course ? ' selected' : ''}>${Esc(strC)}</option>`).join('')}</select></div>
         <div class="f"><label>인도자</label><input data-k="leader" list="dlLeader" maxlength="30" value="${Esc(objS.leader)}"></div>
         <div class="f"><label>날짜</label><input data-k="date" type="date" value="${Esc(objS.date)}"></div>
       </div>
+      <div class="f sr-etc${objS.course === g_strEtcCourse ? '' : ' hide'}"><label>기타 과정명</label><input data-k="etc" maxlength="40" placeholder="예: 새신자 양육, 제자훈련" value="${Esc(objS.etc || '')}"></div>
       <div><label>메모</label><textarea data-k="memo" maxlength="1000" style="min-height:64px">${Esc(objS.memo)}</textarea></div>
     </div>`;
   }
@@ -907,6 +939,7 @@ details.help ol{padding-left:20px}
     return [...Q('#studies').querySelectorAll('.sr')].map((elRow) => {
       const objS = { id: elRow.dataset.sid };
       elRow.querySelectorAll('[data-k]').forEach((elIn) => { objS[elIn.dataset.k] = elIn.value.trim(); });
+      if (objS.course !== g_strEtcCourse) objS.etc = '';
       return objS;
     });
   }
@@ -917,9 +950,17 @@ details.help ol{padding-left:20px}
     const arrCur = ReadStudies();
     const setUsed = new Set(arrCur.map((s) => s.course));
     const objLast = arrCur[arrCur.length - 1];
-    arrCur.push({ id: NewId(), course: g_arrCourses.find((strC) => !setUsed.has(strC)) || g_arrCourses[0], leader: objLast ? objLast.leader : '', date: Today(), memo: '' });
+    arrCur.push({ id: NewId(), course: g_arrCourses.find((strC) => !setUsed.has(strC)) || g_strEtcCourse, etc: '', leader: objLast ? objLast.leader : '', date: Today(), memo: '' });
     RenderStudies(arrCur);
     Q('#studies').lastElementChild.querySelector('select').focus();
+  });
+  // 과정을 '기타'로 바꾸면 과정명 입력칸 표시
+  Q('#studies').addEventListener('change', (e) => {
+    if (!e.target.matches('select[data-k="course"]')) return;
+    const elEtc = e.target.closest('.sr').querySelector('.sr-etc');
+    const bEtc = e.target.value === g_strEtcCourse;
+    elEtc.classList.toggle('hide', !bEtc);
+    if (bEtc) elEtc.querySelector('input').focus();
   });
   Q('#studies').addEventListener('click', (e) => {
     if (!e.target.matches('[data-rm]')) return;
@@ -949,13 +990,13 @@ details.help ol{padding-left:20px}
     Q('#fName').focus();
   }
 
-  function CloseAll() { ['#ov', '#setOv', '#cf'].forEach((strSel) => Q(strSel).classList.add('hide')); }
+  function CloseAll() { ['#ov', '#cf'].forEach((strSel) => Q(strSel).classList.add('hide')); }
   document.querySelectorAll('[data-close]').forEach((elB) => elB.addEventListener('click', () => elB.closest('.ov').classList.add('hide')));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (!Q('#cf').classList.contains('hide')) { Q('#cfNo').click(); return; }
-    Q('#ov').classList.add('hide');
-    Q('#setOv').classList.add('hide');
+    if (!Q('#ov').classList.contains('hide')) { Q('#ov').classList.add('hide'); return; }
+    if (g_objState.strPanel === 'pSettings') CloseSettings();
   });
 
   Q('#mForm').addEventListener('submit', async (e) => {
@@ -1001,7 +1042,7 @@ details.help ol{padding-left:20px}
     elS.classList.toggle('warn', !!bWarn);
   }
 
-  function OpenSettings() {
+  function FillSettings() {
     Q('#ghOwner').value = g_objConfig.owner;
     Q('#ghRepo').value = g_objConfig.repo;
     Q('#ghBranch').value = g_objConfig.branch;
@@ -1014,11 +1055,43 @@ details.help ol{padding-left:20px}
     if (!HasRepo()) SetGhStatus('저장소 정보를 입력하세요. github.io 주소로 접속하면 자동으로 채워져요.', true);
     else if (!g_objConfig.token) SetGhStatus('토큰이 없어요. 토큰을 입력해야 데이터를 읽고 쓸 수 있어요.', true);
     else SetGhStatus(`연결됨 · ${g_objConfig.owner}/${g_objConfig.repo} (${g_objConfig.branch}) · ${DataPath()}`, false);
-    Q('#pwBox').classList.toggle('hide', !g_objVault.objKey);
+    Q('#secBox').classList.toggle('hide', !g_objVault.objKey);
+    Q('#lockNote').textContent = g_objVault.bRemembered
+      ? '이 기기에 암호 키가 기억되어 있어요. 잠그면 기억된 키도 지워지고, 다시 열 때 암호가 필요해요.'
+      : '20분 동안 사용이 없으면 자동으로 잠겨요. 자리를 비울 때는 바로 잠가 주세요.';
     Q('#pwErr').textContent = '';
-    Q('#setOv').classList.remove('hide');
   }
-  Q('#btnSettings').addEventListener('click', OpenSettings);
+
+  /** 설정 화면 열기. 돌아갈 화면을 기억하고 history 항목을 추가 */
+  function OpenSettings() {
+    if (g_objState.strPanel === 'pSettings') return;
+    g_objState.strReturnPanel = g_objState.strPanel;
+    FillSettings();
+    ShowPanel('pSettings');
+    window.scrollTo(0, 0);
+    if (!g_bSettingsHistory) {
+      try { history.pushState({ nfSettings: true }, '', '#settings'); g_bSettingsHistory = true; } catch { /* history 사용 불가 */ }
+    }
+  }
+
+  /** 설정 화면에서 원래 화면으로 복귀 */
+  function LeaveSettings() {
+    if (g_objState.strPanel !== 'pSettings') return;
+    const strTo = g_objState.strReturnPanel;
+    if (strTo === 'app' && g_objState.objData) { ShowPanel('app'); RenderList(); }
+    else if (strTo && strTo !== 'app' && strTo !== 'pLoading') ShowPanel(strTo);
+    else Open();
+  }
+
+  /** 사용자가 닫을 때: history 항목이 있으면 뒤로 가기로 닫아 브라우저 뒤로 가기와 동작을 맞춤 */
+  function CloseSettings() {
+    if (g_bSettingsHistory) { history.back(); return; }
+    LeaveSettings();
+  }
+
+  window.addEventListener('popstate', () => { g_bSettingsHistory = false; LeaveSettings(); });
+  Q('#btnSettings').addEventListener('click', () => { if (g_objState.strPanel === 'pSettings') CloseSettings(); else OpenSettings(); });
+  Q('#setBack').addEventListener('click', CloseSettings);
 
   Q('#ghSave').addEventListener('click', async () => {
     const elBtn = Q('#ghSave');
@@ -1029,7 +1102,7 @@ details.help ol{padding-left:20px}
       const objInfo = await ApplyConnection({ owner: Q('#ghOwner').value.trim(), repo: Q('#ghRepo').value.trim(), branch: Q('#ghBranch').value.trim(), path: Q('#ghPath').value, token: Q('#ghToken').value.trim() });
       SetGhStatus(`연결됨 · ${g_objConfig.owner}/${g_objConfig.repo} (${g_objConfig.branch})${objInfo.bPrivate ? ' · 비공개 저장소' : ' · 공개 저장소: 암호화 파일은 누구나 받을 수 있으니 강한 암호를 쓰세요'}`, !objInfo.bPrivate);
       Toast('GitHub에 연결했어요');
-      if (strBefore !== RepoKey() || g_objState.strPanel !== 'app') { Q('#setOv').classList.add('hide'); await Open(); }
+      if (strBefore !== RepoKey() || g_objState.strReturnPanel !== 'app') await Open();
     } catch (e) {
       console.error('연결 확인 실패', e);
       SetGhStatus(e.message, true);
@@ -1087,8 +1160,7 @@ details.help ol{padding-left:20px}
       });
       Q('#pwNew1').value = '';
       Q('#pwNew2').value = '';
-      Q('#setOv').classList.add('hide');
-      RenderList();
+      CloseSettings();
       Toast('데이터 암호를 바꿨어요');
     } catch (e) {
       console.error('암호 변경 실패', e);
@@ -1132,6 +1204,7 @@ details.help ol{padding-left:20px}
   window.addEventListener('beforeunload', (e) => { if (g_objState.nPending) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ================= 시작 ================= */
+  if (location.hash === '#settings') { try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 무시 */ } }
   LoadConfig();
   Open();
 })();
