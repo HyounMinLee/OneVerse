@@ -125,6 +125,12 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .found{animation:found 2.4s ease-out}
 @keyframes found{0%,55%{background:var(--wash);box-shadow:0 0 0 8px var(--wash)}}
 
+/* 두 손가락 글자 크기: 브라우저 확대 대신 앱이 처리 */
+#chapterView{touch-action:pan-y}
+.pinching{overflow-anchor:none}
+.size-hud{position:fixed;top:calc(var(--bar) + 16px);left:50%;z-index:30;transform:translateX(-50%);padding:12px 22px;border-radius:28px;background:var(--ink);color:var(--ground);font:700 22px/1.3 var(--ui);font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;transition:opacity .25s}
+.pinching .size-hud{opacity:1;transition:none}
+
 /* ── 필사: 흐린 본문 위에 쓰면 형광펜처럼 칠해진다 ── */
 .copy{position:relative;border-radius:4px;color:var(--muted);transition:opacity .2s}
 .copy textarea{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;resize:none;border:0;padding:0;font-size:16px;overflow:hidden;cursor:text}
@@ -156,26 +162,36 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .seg button{flex:1;min-height:40px;padding:0 8px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
 .seg [aria-pressed=true]{background:var(--ground);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 
-/* ── 기록: 66권 책장 ── */
-.record{padding-block:32px 48px}
+/* ── 기록: 1,189장 = 41 × 29 칸 모자이크 ── */
+.record{padding-block:24px 56px}
 .record .seg{max-width:280px}
-.record h1{font:800 clamp(30px,8vw,48px)/1.25 var(--display);letter-spacing:-.05em;margin:28px 0 6px}
-.record h2{font:700 20px/1.4 var(--display);margin:36px 0 12px}
+.record h1{font:800 clamp(32px,9vw,56px)/1.2 var(--display);letter-spacing:-.05em;margin:28px 0 4px}
 .hint{color:var(--muted);font-size:14px}
-.shelf{display:flex;flex-wrap:wrap;gap:12px 3px}
-.spine{position:relative;height:112px;flex:1 0 auto;padding:0;background:color-mix(in srgb,var(--c) 7%,var(--ground));overflow:hidden;border-radius:3px 3px 0 0;border-bottom:3px solid var(--c);max-width:64px;transition:transform .15s}
-@media (hover:hover){.spine:hover{transform:translateY(-5px)}}
-.spine i{position:absolute;inset:auto 0 0;background:var(--cw)}
-.spine span{position:relative;writing-mode:vertical-rl;font-size:12px;font-weight:600;letter-spacing:-.02em;line-height:1;height:100%;display:inline-flex;align-items:flex-start;padding-top:9px;text-orientation:upright}
-.rows{display:grid;gap:0 36px}
-@media (min-width:760px){.rows{grid-template-columns:1fr 1fr}}
-.group{break-inside:avoid;margin-top:24px}
-.group h3{font-size:14px;font-weight:700;color:var(--c);margin-bottom:4px}
-.row{display:grid;grid-template-columns:7.2em 1fr auto;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;text-align:left;font-size:14px}
+.mosaic{display:grid;grid-template-columns:repeat(41,1fr);gap:clamp(1px,.35vw,3px);margin-top:24px;cursor:pointer}
+.mosaic i{aspect-ratio:1;border-radius:22%;background:color-mix(in srgb,var(--cv) calc(15% + var(--p,0)*85%),var(--ground))}
+.mosaic .here{position:relative;z-index:1;outline:2px solid var(--ink);outline-offset:1px}
+.mosaic .picked{position:relative;z-index:1;outline:2px solid var(--ink);outline-offset:1px;transform:scale(1.5)}
+.caption{min-height:22px;margin-top:12px;font-weight:600;font-size:14px}
+.resume{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:20px;text-align:left}
+.resume svg{width:18px;height:18px}
+.bands{margin-top:40px;border-radius:16px;overflow:hidden}
+.band{background:var(--base)}
+.band summary{position:relative;display:flex;align-items:center;gap:12px;min-height:68px;padding:0 18px;cursor:pointer;list-style:none;isolation:isolate}
+.band summary::-webkit-details-marker{display:none}
+.band summary i{position:absolute;inset:0 auto 0 0;background:var(--cw);z-index:-1}
+.band summary b{flex:1;font:700 21px/1.3 var(--display);letter-spacing:-.03em}
+.band summary span{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.band summary svg{width:16px;height:16px;transition:transform .2s}
+.band[open] summary svg{transform:rotate(180deg)}
+.band summary:focus-visible{outline-offset:-4px}
+.band-body{padding:8px 18px 16px;display:grid;gap:0 36px}
+@media (min-width:760px){.band-body{grid-template-columns:1fr 1fr}}
+.row{display:grid;grid-template-columns:7.4em 1fr auto;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;text-align:left;font-size:14px}
 @media (hover:hover){.row:hover b{text-decoration:underline;text-underline-offset:4px}}
 .row b{font-weight:600}
+.row .meter{background:color-mix(in srgb,var(--c) 18%,transparent)}
 .row .meter i{background:var(--c)}
-.row em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;min-width:5.6em;text-align:right;font-size:13px}
+.row em{font-style:normal;font-variant-numeric:tabular-nums;min-width:5.4em;text-align:right;font-size:13px}
 
 /* ── 시트 ── */
 dialog{border:0;padding:0;color:var(--ink);background:var(--ground);max-width:none;max-height:none}
@@ -241,7 +257,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--accent);cursor:point
   <nav class="tabs" aria-label="화면">
     <button data-mode="read"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.500 3.500 5v13.500C7 18 10 18.500 12 20c2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500Zm0 0V20"/></svg>읽기</button>
     <button data-mode="transcribe"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4M13 20h7"/></svg>필사</button>
-    <button data-mode="stats"><svg viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M4 8h5M4 16h5M9 6h5v14H9M14.500 7.500l4-1 3 12.500-4 1Z"/></svg>기록</button>
+    <button data-mode="stats"><svg viewBox="0 0 24 24"><path d="M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z"/></svg>기록</button>
   </nav>
   <div class="tools">
     <label class="tool" title="역본"><span id="transLabel"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
@@ -294,6 +310,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--accent);cursor:point
     <div id="recordBody"></div>
   </div>
 </main>
+
+<div class="size-hud" id="sizeHud" aria-hidden="true"></div>
 
 <dialog class="sheet" id="picker" aria-labelledby="pickTitle"><div class="sheet-in">
   <header>
@@ -398,17 +416,17 @@ const BIBLE_BOOKS = [
     { id: 66, name: "요한계시록", eng: "Revelation", chapters: 22 }
 ];
 
-// 책 갈래: 마지막 책 번호, 이름, 진한 색, 옅은 색
+// 책 갈래: 마지막 책 번호, 이름, 진한 색(글자·버튼), 옅은 색(바탕), 선명한 색(기록 칸)
 const SECTIONS = [
-    { to: 5,  name: '율법서',   deep: '#0d6f47', soft: '#c9f2da' },
-    { to: 17, name: '역사서',   deep: '#2450d6', soft: '#d3dfff' },
-    { to: 22, name: '시가서',   deep: '#8a4b00', soft: '#ffe3a8' },
-    { to: 27, name: '대선지서', deep: '#5e35c9', soft: '#e3daff' },
-    { to: 39, name: '소선지서', deep: '#0a667b', soft: '#c6eef7' },
-    { to: 43, name: '복음서',   deep: '#b8154f', soft: '#ffd3e3' },
-    { to: 44, name: '교회의 시작', deep: '#525d00', soft: '#e6f2a2' },
-    { to: 65, name: '서신서',   deep: '#7a2e9e', soft: '#f3d4ff' },
-    { to: 66, name: '예언서',   deep: '#3d424d', soft: '#dadde4' }
+    { to: 5,  name: '율법서',   deep: '#0d6f47', soft: '#c9f2da', vivid: '#1fa56c' },
+    { to: 17, name: '역사서',   deep: '#2450d6', soft: '#d3dfff', vivid: '#3f6bf0' },
+    { to: 22, name: '시가서',   deep: '#8a4b00', soft: '#ffe3a8', vivid: '#f0a51e' },
+    { to: 27, name: '대선지서', deep: '#5e35c9', soft: '#e3daff', vivid: '#7d56ea' },
+    { to: 39, name: '소선지서', deep: '#0a667b', soft: '#c6eef7', vivid: '#16a3c0' },
+    { to: 43, name: '복음서',   deep: '#b8154f', soft: '#ffd3e3', vivid: '#ec3f7c' },
+    { to: 44, name: '교회의 시작', deep: '#525d00', soft: '#e6f2a2', vivid: '#9db31a' },
+    { to: 65, name: '서신서',   deep: '#7a2e9e', soft: '#f3d4ff', vivid: '#a855d0' },
+    { to: 66, name: '예언서',   deep: '#3d424d', soft: '#dadde4', vivid: '#6b7280' }
 ];
 const sectionOf = (book) => SECTIONS.find(s => book.id <= s.to);
 
@@ -490,7 +508,9 @@ function applyStyles() {
 function sectionVars(node, sec) {
     const dark = DARK_SKINS.includes(currentState.skin);
     node.style.setProperty('--c', dark ? sec.soft : sec.deep);
-    node.style.setProperty('--cw', dark ? `color-mix(in srgb, ${sec.deep} 85%, var(--ground))` : `color-mix(in srgb, ${sec.deep} 32%, ${sec.soft})`);
+    node.style.setProperty('--cw', dark ? `color-mix(in srgb, ${sec.deep} 85%, var(--ground))` : `color-mix(in srgb, ${sec.vivid} 55%, ${sec.soft})`);
+    node.style.setProperty('--cv', sec.vivid);
+    node.style.setProperty('--base', dark ? `color-mix(in srgb, ${sec.deep} 38%, var(--ground))` : `color-mix(in srgb, ${sec.soft} 60%, var(--ground))`);
     node.style.setProperty('--ct', dark ? '#15171c' : '#ffffff');
 }
 
@@ -757,54 +777,86 @@ function updateProgressCounter() {
 }
 
 // ── 기록 ──────────────────────────────────
+const openBands = new Set();   // 펼쳐 둔 갈래 (읽기·필사를 오가도 유지)
+
 function renderRecord() {
     const copying = currentState.recordTab === 'transcribe', unit = copying ? '절' : '장';
     document.querySelectorAll('#recordSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === currentState.recordTab)));
+
+    const mosaic = el('div', 'mosaic'), caption = el('p', 'caption');
+    const cells = [];
     const stats = BIBLE_BOOKS.map((book, i) => {
+        const sec = sectionOf(book), total = copying ? VERSE_TOTALS[i] : book.chapters;
         let done = 0;
-        for (let c = 1; c <= book.chapters; c++) done += copying ? copiedCount(book, c) : +isRead(book, c);
-        const total = copying ? VERSE_TOTALS[i] : book.chapters;
-        const pct = done ? Math.min(100, Math.max(1, Math.floor(done / total * 100))) : 0;
-        return { book, i, done, total, pct };
+        for (let c = 1; c <= book.chapters; c++) {
+            const n = copying ? copiedCount(book, c) : +isRead(book, c);
+            // 필사는 옮겨 적은 만큼 진해진다. 아직 열지 않은 장의 절 수는 그 책의 평균으로 어림한다
+            const verses = copying ? chapterCache[`${currentState.translation}_${book.id}_${c}`]?.length || total / book.chapters : 1;
+            const cell = el('i');
+            sectionVars(cell, sec);
+            if (n) cell.style.setProperty('--p', Math.min(1, Math.max(.25, n / verses)).toFixed(2));
+            if (i === currentState.bookIndex && c === currentState.chapter) cell.className = 'here';
+            cells.push({ cell, label: `${book.name} ${c}${book.id === 19 ? '편' : '장'}, ${n ? (copying ? n + '절 필사함' : '읽음') : (copying ? '아직 필사 전' : '아직 읽기 전')}` });
+            mosaic.append(cell);
+            done += n;
+        }
+        return { book, i, done, total, pct: done ? Math.min(100, Math.max(1, Math.floor(done / total * 100))) : 0 };
     });
-    const sum = (k) => stats.reduce((a, s) => a + s[k], 0);
-    $('recordTitle').textContent = sum('done') ? `${sum('done').toLocaleString()}${unit}${copying ? '을 옮겨 적었어요' : '을 읽었어요'}` : (copying ? '첫 절을 옮겨 적어 보세요' : '첫 장을 읽어 보세요');
-    $('recordHint').textContent = `${$('transLabel').textContent} 기준, 전체 ${copying ? '약 ' : ''}${sum('total').toLocaleString()}${unit}. 책을 누르면 장을 고를 수 있어요.`;
+    const sum = (list, k) => list.reduce((x, s) => x + s[k], 0);
+    const done = sum(stats, 'done'), total = sum(stats, 'total');
+    const share = done ? Math.max(.1, Math.min(100, done / total * 100)).toFixed(1).replace(/\.0$/, '') : '0';
 
-    const body = $('recordBody'); body.replaceChildren();
-    [['구약', 0, 39], ['신약', 39, 66]].forEach(([name, a, b]) => {
-        const shelf = el('div', 'shelf');
-        stats.slice(a, b).forEach(s => {
-            const btn = el('button', 'spine'), fill = el('i');
-            sectionVars(btn, sectionOf(s.book));
-            btn.style.width = Math.round(22 + s.book.chapters * .22) + 'px';
-            fill.style.height = s.pct + '%';
-            btn.append(fill, el('span', '', s.book.name));
-            btn.title = `${s.book.name} ${s.pct}%`;
-            btn.setAttribute('aria-label', `${s.book.name}, ${s.total}${unit} 중 ${s.done}${unit}`);
-            btn.onclick = () => openPicker(s.i);
-            shelf.append(btn);
-        });
-        body.append(el('h2', '', name), shelf);
+    $('recordTitle').textContent = done ? `${done.toLocaleString()}${unit}${copying ? '을 옮겨 적었어요' : '을 읽었어요'}` : (copying ? '첫 절을 옮겨 적어 보세요' : '첫 장을 읽어 보세요');
+    $('recordHint').textContent = `${$('transLabel').textContent} 성경 ${copying ? '약 ' : ''}${total.toLocaleString()}${unit} 중 ${share}%`;
+
+    mosaic.setAttribute('role', 'img');
+    mosaic.setAttribute('aria-label', `성경 1,189장을 한 칸씩 나타낸 그림. 전체의 ${share}%가 채워져 있습니다.`);
+    const guide = '한 칸이 한 장이에요. 칸을 눌러 보세요.';
+    caption.textContent = guide;
+    let picked = null;
+    const show = (e) => {
+        const hit = cells.find(x => x.cell === e.target);
+        if (!hit) return;
+        picked?.classList.remove('picked');
+        picked = hit.cell; picked.classList.add('picked');
+        caption.textContent = hit.label;
+    };
+    mosaic.addEventListener('click', show);
+    mosaic.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') show(e); });
+    mosaic.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        picked?.classList.remove('picked'); picked = null; caption.textContent = guide;
     });
 
-    body.append(el('h2', '', '권별 진도'));
-    const rows = el('div', 'rows'); body.append(rows);
+    const resume = el('button', 'solid resume', `${$('whereLabel').textContent} ${copying ? '이어 쓰기' : '이어 읽기'}`);
+    resume.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>');
+    resume.onclick = () => switchMode(currentState.recordTab);
+
+    const bands = el('div', 'bands');
+    if (!openBands.size) openBands.add(sectionOf(curBook()).name);
     let from = 0;
     SECTIONS.forEach(sec => {
-        const group = el('div', 'group');
-        sectionVars(group, sec);
-        group.append(el('h3', '', sec.name));
-        stats.slice(from, sec.to).forEach(s => {
+        const books = stats.slice(from, sec.to);
+        from = sec.to;
+        const band = el('details', 'band'), head = el('summary'), fill = el('i'), body = el('div', 'band-body');
+        sectionVars(band, sec);
+        const d = sum(books, 'done'), t = sum(books, 'total');
+        fill.style.width = (d ? Math.max(1.5, Math.min(100, d / t * 100)) : 0) + '%';
+        head.append(fill, el('b', '', sec.name), el('span', '', `${d.toLocaleString()} / ${t.toLocaleString()}${unit}`));
+        head.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+        books.forEach(s => {
             const row = el('button', 'row'), meter = el('div', 'meter'), bar = el('i');
             bar.style.width = s.pct + '%'; meter.append(bar);
             row.append(el('b', '', s.book.name), meter, el('em', '', `${s.done} / ${s.total}${unit}`));
             row.onclick = () => openPicker(s.i);
-            group.append(row);
+            body.append(row);
         });
-        from = sec.to;
-        rows.append(group);
+        band.open = openBands.has(sec.name);
+        band.addEventListener('toggle', () => { band.open ? openBands.add(sec.name) : openBands.delete(sec.name); });
+        band.append(head, body);
+        bands.append(band);
     });
+    $('recordBody').replaceChildren(mosaic, caption, resume, bands);
 }
 
 // ── 책·장·절 고르기 ─────────────────────────
@@ -905,6 +957,55 @@ function ask(title, text, yes, no) {
     return new Promise(res => d.addEventListener('close', () => res(d.returnValue === 'yes'), { once: true }));
 }
 
+// ── 두 손가락 글자 크기 ──────────────────────
+function initPinch() {
+    const view = $('chapterView'), range = $('font-size-range');
+    const min = Number(range.min), max = Number(range.max);
+    const gap = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    let pinch = null, frame = 0;
+
+    const draw = () => {
+        frame = 0;
+        if (!pinch) return;
+        const size = Math.min(max, Math.max(min, Math.round(pinch.size * pinch.ratio)));
+        $('sizeHud').textContent = size + 'px';
+        if (size === currentState.fontSize) return;
+        currentState.fontSize = size;
+        document.documentElement.style.setProperty('--fs', size + 'px');
+        if (pinch.verse?.isConnected) {   // 손가락 사이에 있던 절을 제자리에 둔다
+            const r = pinch.verse.getBoundingClientRect();
+            window.scrollBy(0, r.top + r.height * pinch.at - pinch.y);
+        }
+    };
+    const end = () => {
+        if (!pinch) return;
+        if (frame) { cancelAnimationFrame(frame); draw(); }
+        pinch = null;
+        document.body.classList.remove('pinching');
+        applyStyles(); saveState();
+    };
+
+    view.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 2) return end();
+        if (e.cancelable) e.preventDefault();
+        const t = e.touches, y = (t[0].clientY + t[1].clientY) / 2;
+        const verse = document.elementFromPoint((t[0].clientX + t[1].clientX) / 2, y)?.closest('[id^="verse-"]') || null;
+        const r = verse?.getBoundingClientRect();
+        pinch = { start: Math.max(1, gap(t)), size: Number(currentState.fontSize), ratio: 1, verse, y, at: r ? (y - r.top) / r.height : 0 };
+        $('sizeHud').textContent = currentState.fontSize + 'px';
+        document.body.classList.add('pinching');
+    }, { passive: false });
+    view.addEventListener('touchmove', (e) => {
+        if (!pinch || e.touches.length !== 2) return;
+        if (e.cancelable) e.preventDefault();
+        pinch.ratio = gap(e.touches) / pinch.start;
+        frame ||= requestAnimationFrame(draw);
+    }, { passive: false });
+    view.addEventListener('touchend', end);
+    view.addEventListener('touchcancel', end);
+    view.addEventListener('gesturestart', (e) => e.preventDefault());   // iOS Safari 화면 확대 방지
+}
+
 // ── 이벤트 ────────────────────────────────
 function initEventListeners() {
     document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => switchMode(b.dataset.mode); });
@@ -974,6 +1075,7 @@ function initEventListeners() {
 
 window.addEventListener('DOMContentLoaded', async () => {
     initEventListeners();
+    initPinch();
     applyStyles();
     renderHero();
     switchMode(currentState.mode);
